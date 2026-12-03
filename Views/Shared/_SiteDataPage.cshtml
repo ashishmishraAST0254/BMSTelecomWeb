@@ -1,0 +1,32 @@
+@*
+    _SiteDataPage.cshtml - shared page body for the Live Site Operations grids (Site Operational Data,
+    Raw Feed Log): site filter, Time Period, Search / Export buttons and the result grid area.
+    Ids are fixed (sodSearch, sodExport, sodGrid ...) because ~/js/shared/site-data-grid.js binds to them.
+*@
+
+<div class="sod">
+    <!-- Reusable site filter (horizontal, inline labels) -->
+    <div class="sod-filterbar">
+        <partial name="_SiteSearchPanel" />
+    </div>
+
+    <!-- Time Period panel -->
+    <partial name="_DateSearchPanel" />
+
+    <!-- Search / Export below the Time Period panel -->
+    <div class="sod-actions">
+        <button type="button" class="sod-btn primary" id="sodSearch"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+        <button type="button" class="sod-btn secondary" id="sodExport"><i class="fa-solid fa-file-excel"></i> Export</button>
+    </div>
+
+    <!-- jqGrid (with a plain-table fallback container if the jqGrid CDN is unavailable) -->
+    <div class="sod-grid-wrap" id="sodGridWrap" style="position:relative;">
+        <!-- Loading overlay shown ON the grid while a search runs (shown/hidden by site-data-grid.js). -->
+        <div id="sodLoading" role="status" style="display:none; position:absolute; inset:0; z-index:5; align-items:center; justify-content:center; background:rgba(255,255,255,.6);">
+            <span style="padding:8px 16px; border:1px solid #d0d7de; border-radius:4px; background:#fff; color:#444; font-size:13px; font-weight:600; box-shadow:0 2px 6px rgba(0,0,0,.12);"><i class="fa-solid fa-spinner fa-spin" style="color:#888;"></i> Loading...</span>
+        </div>
+        <div class="sod-empty" id="sodNoRecords" hidden><i class="fa-regular fa-folder-open"></i> No record found</div>
+        <table id="sodGrid"></table>
+        <div id="sodPager"></div>
+    </div>
+</div>

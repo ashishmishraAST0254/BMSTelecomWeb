@@ -1,0 +1,134 @@
+/* ===== App shell for TelecomWebCore (Digital Twins) — green header like TelecomMVCWeb ===== */
+:root {
+    --brand-green: #3eb54d;
+    --brand-green-dark: #2f9e44;
+    --ink: #1a2730;
+    --muted: #6b7883;
+    --line: #e3eaef;
+    --bg: #eef2f5;
+    --sidebar-w: 240px;
+    --topbar-h: 56px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+    font-family: 'Segoe UI', 'Open Sans', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+}
+
+/* ---------- Top bar (green) ---------- */
+.app-topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h);
+    background: var(--brand-green);
+    display: flex; align-items: center; gap: 14px; padding: 0 16px;
+    z-index: 1000; box-shadow: 0 2px 6px rgba(0,0,0,.12);
+}
+.app-topbar .tb-burger { background: none; border: 0; font-size: 18px; color: #fff; cursor: pointer; display: inline-block; padding: 6px 8px; border-radius: 6px; }
+.app-topbar .tb-burger:hover { background: rgba(255,255,255,.15); }
+.app-topbar .tb-logo { display: flex; align-items: center; gap: 10px; }
+.app-topbar .tb-logo img { height: 40px; width: auto; }
+.app-topbar .tb-right { margin-left: auto; display: flex; align-items: center; gap: 16px; color: #fff; }
+.app-topbar .tb-user { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.app-topbar .tb-user small { opacity: .9; }
+.app-topbar .tb-user .tb-avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.25);
+    color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
+}
+.app-topbar .tb-logout { background: none; border: 0; color: #fff; cursor: pointer; font-size: 16px; opacity: .9; }
+.app-topbar .tb-logout:hover { opacity: 1; }
+
+/* ---------- Sidebar ---------- */
+.app-sidebar {
+    position: fixed; top: var(--topbar-h); left: 0; bottom: 0; width: var(--sidebar-w);
+    background: #ffffff; border-right: 1px solid var(--line); overflow-y: auto; z-index: 900;
+    transition: transform .2s ease;
+}
+.app-nav { list-style: none; margin: 0; padding: 8px 0; }
+
+/* Parent menu item (e.g. Dashboard) */
+.app-nav .nav-parent > a {
+    display: flex; align-items: center; gap: 12px; padding: 12px 18px;
+    color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.app-nav .nav-parent > a .np-ico { width: 18px; text-align: center; color: var(--brand-green); font-size: 15px; }
+.app-nav .nav-parent > a .np-arrow { margin-left: auto; font-size: 12px; color: var(--muted); transition: transform .2s; }
+.app-nav .nav-parent.open > a .np-arrow { transform: rotate(90deg); }
+.app-nav .nav-parent > a:hover { background: #f3f7f4; }
+
+/* Submenu (nestable). Collapse/expand is scoped to the DIRECT child <ul> so opening an
+   outer group never force-expands inner groups. A large max-height accommodates deep,
+   fully-expanded trees. */
+.app-nav .nav-children { list-style: none; margin: 0; padding: 0; max-height: 0; overflow: hidden; transition: max-height .25s ease; }
+.app-nav .nav-parent.open > .nav-children { max-height: 1200px; }
+
+/* Leaf links and nested group toggles inside a submenu. */
+.app-nav .nav-children a {
+    display: flex; align-items: center; gap: 10px; padding: 10px 18px 10px 44px;
+    color: #44525b; text-decoration: none; font-size: 13.5px; border-left: 3px solid transparent;
+    font-weight: 500;
+}
+.app-nav .nav-children a .np-ico { width: 16px; text-align: center; color: #8fb3a0; font-size: 13px; }
+.app-nav .nav-children a .np-arrow { margin-left: auto; font-size: 11px; color: var(--muted); transition: transform .2s; }
+.app-nav .nav-children .nav-parent.open > a .np-arrow { transform: rotate(90deg); }
+.app-nav .nav-children a i { font-size: 13px; color: #8fb3a0; }
+.app-nav .nav-children a:hover { background: #f3f7f4; color: var(--ink); }
+.app-nav .nav-children a.active {
+    background: #eaf7ef; color: var(--brand-green-dark); font-weight: 600;
+    border-left-color: var(--brand-green);
+}
+.app-nav .nav-children a.active i,
+.app-nav .nav-children a.active .np-ico { color: var(--brand-green); }
+
+/* Progressive indentation by depth (data-level is set by the renderer). */
+.app-nav li[data-level="1"] > a { padding-left: 44px; }
+.app-nav li[data-level="2"] > a { padding-left: 60px; }
+.app-nav li[data-level="3"] > a { padding-left: 76px; }
+.app-nav .nav-leaf[data-level] > a { font-weight: 500; }
+
+/* ---------- Main content ---------- */
+.app-main { margin-left: var(--sidebar-w); padding-top: var(--topbar-h); min-height: 100vh; }
+.app-main-inner { padding: 0; }
+
+/* ---------- Breadcrumb bar (like TelecomMVCWeb) ---------- */
+.app-breadcrumbs {
+    background: linear-gradient(90deg, #eaf7ee, #f3faf5);
+    border-bottom: 1px solid #d8e8dd;
+    padding: 10px 18px;
+}
+.app-breadcrumbs .bc-list {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 13px;
+}
+.app-breadcrumbs .bc-item { display: inline-flex; align-items: center; }
+.app-breadcrumbs .bc-item a { color: #e8701a; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.app-breadcrumbs .bc-item a:hover { text-decoration: underline; }
+.app-breadcrumbs .bc-home i { color: var(--brand-green-dark); }
+.app-breadcrumbs .bc-sep { color: #9bb0a3; font-size: 10px; display: inline-flex; align-items: center; }
+.app-breadcrumbs .bc-active { color: #44525b; font-weight: 600; }
+
+/* Mobile */
+.app-scrim { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 850; }
+
+/* Desktop collapsed state (toggled by the top-bar burger): hide the sidebar and let the
+   main content use the full width. */
+body.sidebar-collapsed .app-sidebar { transform: translateX(-100%); }
+body.sidebar-collapsed .app-main { margin-left: 0; }
+
+@media (max-width: 992px) {
+    /* On mobile the sidebar is an off-canvas drawer; the burger opens/closes it. */
+    .app-sidebar { transform: translateX(-100%); }
+    .app-sidebar.open { transform: translateX(0); }
+    .app-main { margin-left: 0; }
+    .app-scrim.show { display: block; }
+    /* Ignore the desktop-collapse class on mobile (drawer logic takes over). */
+    body.sidebar-collapsed .app-sidebar { transform: translateX(-100%); }
+}
+
+/* ---------- Reusable confirmation dialog (App.ui.confirm) ---------- */
+/* Dialogs/toasts are provided by SweetAlert2 (see common-ajax.js). The app's own form
+   modals (.mstr-modal) use z-index:2000, so SweetAlert's container must sit above them
+   or a confirm shown over an open modal would be hidden/unclickable. */
+.swal2-container { z-index: 5000 !important; }

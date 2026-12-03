@@ -1,0 +1,558 @@
+/* Battery Digital Twin — dashboard styles (matches the reference; excludes left menu + top header). */
+.bdt-root {
+    background: #eef2f5;
+    padding: 10px 14px 24px;
+    font-family: 'Open Sans', "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #1a2730;
+    font-size: 13px;
+    line-height: 1.5;
+    max-width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+.bdt-root *, .bdt-root *::before, .bdt-root *::after { box-sizing: border-box; }
+
+/* ---- Header row: bank identity (left) + live monitoring (right) ---- */
+.bdt-headrow {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 12px;
+}
+.bdt-live {
+    display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #d9e2e8;
+    border-radius: 10px; padding: 8px 14px; box-shadow: 0 1px 2px rgba(0,0,0,.05); flex: 0 0 auto;
+}
+.bdt-live-dot { width: 9px; height: 9px; border-radius: 50%; background: #2ecc71; box-shadow: 0 0 0 3px rgba(46,204,113,.2); flex: 0 0 auto; }
+.bdt-live-txt { display: flex; flex-direction: column; line-height: 1.3; }
+.bdt-live-txt #bdtLiveLabel { font-weight: 600; color: #26313a; }
+.bdt-live-time { color: #44525b; font-size: 11px; }
+
+/* ---- Summary row ---- */
+.bdt-summary { display: flex; gap: 12px; align-items: stretch; margin-bottom: 10px; flex-wrap: wrap; }
+.bdt-bankid {
+    display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid #e3eaef;
+    border-radius: 12px; padding: 12px 16px; flex: 1 1 auto; min-width: 0;
+}
+.bdt-bankid-icon {
+    width: 46px; height: 46px; border-radius: 12px; background: #eaf7ef; color: #2e8b57;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.bdt-bankid-name { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+.bdt-bankid-meta { display: flex; gap: 10px; color: #44525b; margin-top: 4px; font-size: 12px; flex-wrap: wrap; }
+.bdt-bankid-meta span:not(:last-child)::after { content: "|"; margin-left: 10px; color: #cbd5dc; }
+.bdt-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; letter-spacing: .3px; }
+.bdt-badge-online { background: #e5f8ec; color: #1f9d55; }
+
+.bdt-metrics { display: flex; gap: 10px; flex: 1 1 auto; flex-wrap: wrap; }
+.bdt-metric {
+    background: #fff; border: 1px solid #e3eaef; border-radius: 12px; padding: 10px 14px;
+    flex: 1 1 130px; min-width: 130px; display: flex; align-items: center; gap: 10px;
+}
+.bdt-metric .m-ico { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: #2e8b57; font-size: 16px; }
+.bdt-metric .m-label { color: #56666f; font-size: 11px; }
+.bdt-metric .m-value { font-size: 17px; font-weight: 700; }
+.bdt-metric .m-status { font-size: 11px; }
+.bdt-metric .m-status.warn { color: #e08e0b; }
+.bdt-metric .m-status.ok { color: #44525b; }
+.bdt-metric .m-delta { font-size: 11px; color: #1f9d55; }
+.bdt-ring { width: 42px; height: 42px; }
+
+/* ---- Tabs ---- */
+.bdt-tabs { display: flex; gap: 4px; list-style: none; margin: 0 0 12px; padding: 0; border-bottom: 2px solid #e3eaef; }
+.bdt-tabs li { padding: 8px 14px; cursor: pointer; color: #44525b; font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.bdt-tabs li.active { color: #2e8b57; border-bottom-color: #2e8b57; }
+
+/* ---- Grid ---- */
+.bdt-grid { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 12px; align-items: start; min-width: 0; }
+.bdt-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+/* Alarms row (Recent Alarms + Categories + Details) — full-width, three columns,
+   placed below the overview grid so they aren't cramped in the right column. */
+.bdt-alarmrow { display: grid; grid-template-columns: 1.6fr 1fr 1.2fr; gap: 12px; margin-top: 12px; align-items: start; }
+.bdt-alarmrow > .bdt-panel { min-width: 0; }
+@media (max-width: 1200px) { .bdt-alarmrow { grid-template-columns: 1fr; } }
+.bdt-panel { background: #fff; border: 1px solid #e3eaef; border-radius: 12px; padding: 12px 14px; min-width: 0; overflow: hidden; }
+.bdt-panel canvas { display: block; max-width: 100%; }
+.bdt-amchart { width: 100%; }
+.bdt-amchart > .amcharts-main-div { width: 100% !important; }
+.bdt-panel .bdt-table { display: block; overflow-x: auto; white-space: nowrap; }
+.bdt-panel-h { font-weight: 700; font-size: 13px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.bdt-panel-h .fa { color: #2e8b57; }
+.bdt-sub { color: #56666f; font-weight: 400; font-size: 11px; }
+.bdt-chip { background: #eaf7ef; color: #1f9d55; font-size: 10px; padding: 1px 8px; border-radius: 10px; font-weight: 700; }
+
+/* Battery bank overview — full-width panel with a horizontal, scrollable strip. */
+.bdt-bankoverview { margin-bottom: 12px; }
+.bdt-bankhint { margin-left: auto; }
+.bdt-bankoverview .bdt-panel-h { display: flex; align-items: center; gap: 8px; }
+/* Battery bank overview: a flexible grid that wraps ALL cards into rows with no horizontal
+   scrollbar. 8 columns -> 16 batteries fill two rows (8 + 8); extras wrap to a third row.
+   Fewer columns (more rows) on narrower screens via the breakpoints below. */
+.bdt-bankstrip {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px;
+    padding: 4px 2px 10px;
+}
+
+.bdt-bcard {
+    border: 1px solid #e3eaef; border-radius: 10px; padding: 12px 14px; background: #fbfdfe;
+    display: flex; flex-direction: column; gap: 7px; cursor: pointer;
+    width: auto; min-width: 0; transition: box-shadow .12s, border-color .12s;
+}
+.bdt-bcard:hover { border-color: #bcd9c8; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+/* Selected: bold green outline (inset box-shadow keeps the card the same size — no 1px jump). */
+.bdt-bcard.sel { border-color: #2e8b57; box-shadow: inset 0 0 0 1px #2e8b57, 0 0 0 3px rgba(46,139,87,.12); background: #f4fbf6; }
+.bdt-bcard .bc-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bdt-bcard .bc-name { font-weight: 700; font-size: 13px; white-space: normal; overflow-wrap: anywhere; flex: 1 1 auto; min-width: 0; }
+.bdt-bcard .bc-health {
+    font-size: 11px; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;
+    white-space: nowrap; flex: 0 0 auto; margin-left: auto;
+}
+.bdt-bcard .bc-health .bc-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: currentColor; flex: 0 0 auto; }
+.bdt-bcard .bc-health.healthy { color: #1f9d55; }
+.bdt-bcard .bc-health.watch { color: #e08e0b; }
+.bdt-bcard .bc-vc { display: flex; justify-content: space-between; gap: 8px; color: #44525b; font-size: 12px; }
+.bdt-bcard .bc-soc { font-size: 12px; color: #26313a; }
+.bdt-bar { height: 6px; border-radius: 4px; background: #e9eef2; overflow: hidden; }
+.bdt-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #1f9d55, #27ae60); border-radius: 4px; }
+
+/* Detailed view */
+.bdt-detail .d-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #eef2f5; }
+.bdt-detail .d-row .k { color: #44525b; }
+.bdt-detail .d-row .v { font-weight: 600; }
+.bdt-detail .d-bar { margin: 6px 0; }
+.bdt-detail .d-bar .lbl { display: flex; justify-content: space-between; margin-bottom: 3px; }
+
+/* Quick actions */
+.bdt-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.bdt-qbtn { border: 1px solid #d4dee5; background: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; color: #26313a; }
+.bdt-qbtn .fa { color: #2e8b57; margin-right: 4px; }
+
+/* Health */
+.bdt-health { display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.bdt-donut { width: 130px; height: 130px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+.bdt-donut svg { display: block; }
+/* Checks list: a single vertical column (one item per row), kept compact so the donut +
+   legend stay centered together as a group. */
+.bdt-health-checks {
+    list-style: none; margin: 0; padding: 0; font-size: 12px;
+    flex: 0 1 auto; min-width: 0;
+    display: grid; grid-template-columns: 1fr; gap: 4px;
+}
+.bdt-health-checks li { padding: 2px 0; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.bdt-health-checks li .fa { font-size: 11px; flex: 0 0 auto; }
+.bdt-health-checks li .ok { color: #1f9d55; }
+.bdt-health-checks li .warn { color: #e08e0b; }
+
+/* Bank status list */
+.bdt-status { list-style: none; margin: 0; padding: 0; }
+.bdt-status li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #f0f4f6; }
+.bdt-status li .v { font-weight: 600; color: #1f9d55; }
+
+/* Cell grid */
+.bdt-cellgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.bdt-cell { border: 1px solid #cfe9d8; border-radius: 8px; padding: 8px 4px; text-align: center; background: #eaf7ef; cursor: pointer; transition: box-shadow .1s, border-color .1s; }
+.bdt-cell:hover { border-color: #8fcfa8; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+/* Selected cell: dark bold outline (matches the reference C07 look). */
+.bdt-cell.sel { border-color: #1f6b3f; box-shadow: inset 0 0 0 1px #1f6b3f; }
+.bdt-cell.low { background: #fff8e6; border-color: #f0d896; }
+.bdt-cell.high { background: #fdeaea; border-color: #f0b3b3; }
+.bdt-cell.warning { background: #fff3d6; border-color: #edc774; }
+.bdt-cell .c-id { font-size: 10px; color: #5b6b61; margin-bottom: 2px; }
+.bdt-cell .c-v { font-weight: 700; font-size: 15px; color: #1b4d2e; line-height: 1.2; }
+.bdt-cell .c-t { font-size: 10px; color: #c0392b; margin-top: 1px; }
+
+/* Inline legend in the panel header (right-aligned), like the reference. */
+.bdt-cell-legend-inline { margin-left: auto; display: inline-flex; gap: 12px; font-size: 11px; color: #44525b; font-weight: 400; align-items: center; }
+.bdt-cell-legend-inline .dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+.bdt-cell-legend-inline .dot.n { background: #a7e0bd; }
+.bdt-cell-legend-inline .dot.l { background: #f2cf6b; }
+.bdt-cell-legend-inline .dot.h { background: #ef9a9a; }
+
+/* Max / Min / Delta footer under the cell grid. */
+.bdt-cell-stats { display: flex; gap: 18px; align-items: center; margin-top: 8px; font-size: 12px; color: #26313a; }
+.bdt-cell-stats b { color: #44525b; font-weight: 600; }
+.bdt-cell-stats .bdt-cell-note { margin-left: auto; color: #56666f; font-size: 11px; }
+
+.bdt-cell-toggle { margin-left: auto; display: inline-flex; border: 1px solid #d4dee5; border-radius: 8px; overflow: hidden; }
+.bdt-cell-toggle button { border: 0; background: #fff; padding: 3px 10px; cursor: pointer; font-size: 11px; color: #44525b; }
+.bdt-cell-toggle button.active { background: #2e8b57; color: #fff; }
+.bdt-cell-legend { display: flex; gap: 14px; align-items: center; margin-top: 8px; font-size: 11px; color: #44525b; }
+.bdt-cell-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; }
+.bdt-cell-legend .dot.n { background: #2ecc71; }
+.bdt-cell-legend .dot.l { background: #f1c40f; }
+.bdt-cell-legend .dot.h { background: #e74c3c; }
+.bdt-cell-legend .bdt-viewall { margin-left: auto; color: #2e8b57; cursor: pointer; }
+
+/* Tables */
+.bdt-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.bdt-table th { text-align: left; color: #56666f; font-weight: 600; padding: 6px 6px; border-bottom: 1px solid #eef2f5; }
+.bdt-table td { padding: 6px 6px; border-bottom: 1px solid #f4f7f9; }
+.bdt-pill { padding: 1px 7px; border-radius: 10px; font-size: 10px; font-weight: 600; }
+.bdt-pill.active { background: #fdecea; color: #e74c3c; }
+.bdt-pill.cleared { background: #eef7f0; color: #1f9d55; }
+.bdt-pill.normal { color: #1f9d55; }
+.bdt-pill.watch { color: #e08e0b; }
+
+/* Row of two panels */
+.bdt-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Analytics list */
+.bdt-analytics { list-style: none; margin: 0; padding: 0; }
+.bdt-analytics li { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #f4f7f9; }
+.bdt-analytics li .v { font-weight: 700; }
+
+/* Cell detail */
+.bdt-celldetail .cd-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #f4f7f9; }
+.bdt-celldetail .cd-row .k { color: #44525b; }
+.bdt-celldetail .cd-row .v { font-weight: 600; }
+
+/* Alarm categories */
+.bdt-cats { list-style: none; margin: 0; padding: 0; }
+.bdt-cats li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #f4f7f9; }
+.bdt-cats li .cnt { background: #eef2f5; border-radius: 10px; padding: 1px 9px; font-weight: 700; }
+
+/* Alarm detail */
+.bdt-alarmdetail .ad-title { font-weight: 700; margin-bottom: 4px; }
+.bdt-alarmdetail .ad-msg { color: #44525b; margin-bottom: 6px; }
+.bdt-alarmdetail .ad-th { display: flex; gap: 16px; margin-bottom: 8px; }
+.bdt-alarmdetail .ad-ack { background: #2e8b57; color: #fff; border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+
+@media (max-width: 1200px) { .bdt-grid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .bdt-bankid { min-width: 0; width: 100%; } }
+
+/* ===================== Cell Monitor tab (two panels) ===================== */
+.bdt-cellmon { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; align-items: start; }
+.bdt-cellmon .bdt-panel-h { align-items: baseline; }
+
+/* ---- Cell voltages vertical bar chart ---- */
+.bdt-cvchart {
+    position: relative;
+    display: flex; align-items: flex-end; gap: 6px;
+    height: 230px; padding: 22px 4px 0; margin-top: 6px;
+}
+/* Dashed threshold lines (max 3.450 V and min 3.000 V) overlaid on the plot. */
+.bdt-cv-line { position: absolute; left: 4px; right: 4px; border-top: 1px dashed; font-size: 10px; font-weight: 700; pointer-events: none; }
+.bdt-cv-line > span { position: absolute; right: 0; top: -14px; background: #fff; padding: 0 4px; }
+.bdt-cv-line.max { border-color: #e74c3c; color: #e74c3c; }
+.bdt-cv-line.min { border-color: #e0a800; color: #cf9400; }
+
+.bdt-cvbar { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; min-width: 0; height: 100%; justify-content: flex-end; }
+.bdt-cvbar .cv-col {
+    width: 100%; max-width: 30px; border-radius: 5px 5px 0 0;
+    background: linear-gradient(180deg, #34c06b, #1f9d55);
+    transition: height .25s ease; cursor: pointer;
+}
+.bdt-cvbar.cvsel .cv-col { outline: 2px solid #2f6fb0; outline-offset: 1px; box-shadow: 0 0 0 3px rgba(47,111,176,.18); }
+.bdt-cvbar.cvsel .cv-id, .bdt-cvbar.cvsel .cv-val { color: #2f6fb0; }
+.bdt-cvbar.warn .cv-col { background: linear-gradient(180deg, #ff9d4d, #e8701a); }
+.bdt-cvbar.low  .cv-col { background: linear-gradient(180deg, #f3c969, #e0a800); }
+.bdt-cvbar.high .cv-col { background: linear-gradient(180deg, #ef7a7a, #d8392b); }
+.bdt-cvbar .cv-id { font-size: 10px; color: #44525b; margin-top: 6px; }
+.bdt-cvbar .cv-val { font-size: 11px; font-weight: 700; color: #1a2730; }
+
+/* Stats footer (Average / Highest / Lowest / Delta). */
+.bdt-cvstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.bdt-cvstats .cv-stat { background: #f6f9fb; border: 1px solid #e3eaef; border-radius: 8px; padding: 8px 10px; }
+.bdt-cvstats .cv-stat .lbl { font-size: 11px; color: #56666f; margin-bottom: 2px; }
+.bdt-cvstats .cv-stat .val { font-size: 14px; font-weight: 700; color: #1a2730; }
+.bdt-cvstats .cv-stat.hi .val { color: #2f6fb0; }
+.bdt-cvstats .cv-stat.lo .val { color: #d8392b; }
+
+/* ---- Temperature thermometers ---- */
+.bdt-thermos {
+    display: flex; align-items: flex-end; gap: 4px; margin-top: 6px;
+    overflow-x: auto; padding-bottom: 8px;
+}
+.bdt-thermo { flex: 1 1 0; min-width: 56px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.bdt-thermo .th-val { font-size: 12px; font-weight: 700; color: #1a2730; margin-bottom: 4px; }
+.bdt-thermo .th-flag { font-size: 9px; font-weight: 800; letter-spacing: .4px; display: block; height: 12px; }
+.bdt-thermo.max .th-flag { color: #d8392b; }
+.bdt-thermo.min .th-flag { color: #2f6fb0; }
+/* The glass tube: a rounded track with a colored fill rising from a bulb. */
+.bdt-thermo .th-tube {
+    position: relative; width: 14px; height: 92px; border-radius: 8px;
+    background: #e9eef2; overflow: hidden; margin: 2px 0;
+}
+.bdt-thermo .th-fill { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 8px; transition: height .25s ease; }
+.bdt-thermo .th-bulb { width: 20px; height: 20px; border-radius: 50%; margin-top: -6px; }
+.bdt-thermo .th-name { font-size: 10px; color: #44525b; margin-top: 6px; line-height: 1.25; }
+.bdt-thermo .th-sub  { font-size: 9px; color: #56666f; }
+/* Fill/bulb color by band. */
+.bdt-thermo.warm .th-fill, .bdt-thermo.warm .th-bulb { background: linear-gradient(180deg, #ffc34d, #f0a500); }
+.bdt-thermo.hot  .th-fill, .bdt-thermo.hot  .th-bulb { background: linear-gradient(180deg, #ef7a7a, #d8392b); }
+.bdt-thermo.cool .th-fill, .bdt-thermo.cool .th-bulb { background: linear-gradient(180deg, #7cb8ea, #2f6fb0); }
+.bdt-thermo.mos  .th-fill, .bdt-thermo.mos  .th-bulb { background: linear-gradient(180deg, #b79cf0, #7c53d4); }
+
+@media (max-width: 1200px) { .bdt-cellmon { grid-template-columns: 1fr; } }
+
+/* ===================== Energy & cycles tab ===================== */
+.bdt-energy { display: flex; flex-direction: column; gap: 12px; }
+
+/* Top metric cards with a colored bottom accent. */
+.bdt-en-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.bdt-en-card {
+    background: #fff; border: 1px solid #e3eaef; border-radius: 12px; padding: 12px 14px;
+    display: flex; gap: 12px; align-items: center; border-bottom: 3px solid #cbd5dc;
+}
+.bdt-en-card .en-ico { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex: 0 0 auto; }
+.bdt-en-card .en-label { font-size: 12px; color: #56666f; }
+.bdt-en-card .en-value { font-size: 20px; font-weight: 800; color: #1a2730; line-height: 1.1; }
+.bdt-en-card .en-value .en-unit { font-size: 12px; font-weight: 600; color: #56666f; margin-left: 3px; }
+.bdt-en-card .en-reg { font-size: 11px; color: #56666f; margin-top: 2px; }
+/* Accent colors per card (green / blue / orange / purple). */
+.bdt-en-card.c-green  { border-bottom-color: #27ae60; } .bdt-en-card.c-green  .en-ico { background: #e8f8ef; color: #1f9d55; }
+.bdt-en-card.c-blue   { border-bottom-color: #2f6fb0; } .bdt-en-card.c-blue   .en-ico { background: #e9f1fb; color: #2f6fb0; }
+.bdt-en-card.c-orange { border-bottom-color: #e8701a; } .bdt-en-card.c-orange .en-ico { background: #fdeee2; color: #e8701a; }
+.bdt-en-card.c-purple { border-bottom-color: #7c53d4; } .bdt-en-card.c-purple .en-ico { background: #f0eafc; color: #7c53d4; }
+
+/* Three panels — equal height (stretch) so the row looks aligned. */
+.bdt-en-grid { display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; gap: 12px; align-items: stretch; }
+.bdt-en-grid > .bdt-panel { display: flex; flex-direction: column; }
+
+/* Present energy donut. */
+.bdt-en-present { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px 0; flex: 1 1 auto; }
+.bdt-en-donut { width: 170px; height: 170px; }
+.bdt-en-presentval { font-size: 20px; font-weight: 800; color: #1a2730; margin-top: 6px; }
+.bdt-en-capnote { font-size: 11px; color: #56666f; text-align: center; }
+
+/* Throughput bars — grow to fill the panel so rows are evenly spaced (no empty bottom). */
+.bdt-en-throughput { display: flex; flex-direction: column; justify-content: space-evenly; gap: 18px; margin-top: 8px; flex: 1 1 auto; }
+.bdt-en-trow .en-top { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 13px; }
+.bdt-en-trow .en-top .en-k { color: #44525b; font-weight: 600; }
+.bdt-en-trow .en-top .en-v { font-weight: 800; color: #1a2730; }
+.bdt-en-track { height: 16px; border-radius: 8px; background: #eef2f5; overflow: hidden; }
+.bdt-en-track > span { display: block; height: 100%; border-radius: 8px; transition: width .3s ease; }
+.en-fill-blue   { background: linear-gradient(90deg, #4a90e2, #2f6fb0); }
+.en-fill-orange { background: linear-gradient(90deg, #ff9d4d, #e8701a); }
+.en-fill-green  { background: linear-gradient(90deg, #34c06b, #1f9d55); }
+.en-fill-pink   { background: linear-gradient(90deg, #ff7bb0, #e0459a); }
+
+/* Chips under the energy throughput — pinned to the bottom of the panel. */
+.bdt-en-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: auto; padding-top: 16px; }
+.bdt-en-chip { border-radius: 8px; padding: 12px 12px; }
+.bdt-en-chip .ck { font-size: 11px; color: #56666f; margin-bottom: 4px; }
+.bdt-en-chip .cv { font-size: 18px; font-weight: 800; }
+.bdt-en-chip.g { background: #eef9f1; } .bdt-en-chip.g .cv { color: #1f9d55; }
+.bdt-en-chip.p { background: #f1ecfb; } .bdt-en-chip.p .cv { color: #7c53d4; }
+.bdt-en-chip.o { background: #fdeee2; } .bdt-en-chip.o .cv { color: #e8701a; }
+
+.bdt-en-note { font-size: 11px; color: #56666f; margin-top: auto; padding-top: 12px; }
+
+@media (max-width: 1200px) {
+    .bdt-en-cards { grid-template-columns: repeat(2, 1fr); }
+    .bdt-en-grid { grid-template-columns: 1fr; }
+}
+
+/* ===================== BMS alarms tab ===================== */
+.bdt-bmsalarms { display: flex; flex-direction: column; gap: 12px; }
+
+/* Anti-theft banner. */
+.bdt-at-banner { display: flex; align-items: center; gap: 14px; }
+.bdt-at-ico { width: 40px; height: 40px; border-radius: 10px; background: #e9f1fb; color: #2f6fb0; display: flex; align-items: center; justify-content: center; font-size: 18px; flex: 0 0 auto; }
+.bdt-at-main { display: flex; flex-direction: column; }
+.bdt-at-title { font-weight: 800; font-size: 15px; color: #1a2730; }
+.bdt-at-sub { font-size: 12px; color: #56666f; margin-top: 2px; }
+.bdt-at-status { margin-left: auto; text-align: right; }
+.bdt-at-status .st-label { font-weight: 800; font-size: 15px; }
+.bdt-at-status.on .st-label { color: #1f9d55; }
+.bdt-at-status.off .st-label { color: #d8392b; }
+.bdt-at-status .st-detail { font-size: 12px; color: #56666f; }
+
+/* Three register panels. */
+.bdt-alarmregs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; }
+.bdt-areg .areg-h { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 13px; margin-bottom: 8px; }
+.bdt-areg .areg-hex { font-size: 11px; font-weight: 700; color: #44525b; background: #f1f5f8; border-radius: 6px; padding: 2px 8px; }
+
+/* Bit rows. */
+.bdt-bitrow { display: flex; align-items: center; gap: 10px; padding: 6px 6px; border-bottom: 1px solid #f1f5f8; font-size: 12px; }
+.bdt-bitrow:last-child { border-bottom: 0; }
+.bdt-bitrow .b-bell { width: 15px; text-align: center; flex: 0 0 auto; font-size: 13px; }
+.bdt-bitrow .b-idx { color: #56666f; width: 42px; flex: 0 0 auto; }
+.bdt-bitrow .b-label { flex: 1 1 auto; color: #1a2730; min-width: 0; }
+.bdt-bitrow .b-val { font-weight: 800; color: #1a2730; flex: 0 0 auto; }
+/* Bell colors by state. */
+.bdt-bitrow.ok    .b-bell { color: #27ae60; }   /* value 0  -> green bell */
+.bdt-bitrow.alarm .b-bell { color: #d8392b; }   /* value 1  -> red bell  */
+.bdt-bitrow.reserved .b-bell { color: #c3cdd4; } /* reserved -> grey bell */
+/* Active (value 1) row: red tint + bold red label (like the reference). */
+.bdt-bitrow.alarm { background: #fdecea; border-radius: 6px; }
+.bdt-bitrow.alarm .b-label, .bdt-bitrow.alarm .b-val, .bdt-bitrow.alarm .b-idx { color: #d8392b; font-weight: 700; }
+/* Reserved row: dimmed label. */
+.bdt-bitrow.reserved .b-label, .bdt-bitrow.reserved .b-idx { color: #aab6bd; }
+
+@media (max-width: 1200px) { .bdt-alarmregs { grid-template-columns: 1fr; } }
+
+/* ===================== Location & comms tab ===================== */
+/* Two equal-height panels. */
+.bdt-loccomms { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+.bdt-loccomms > .bdt-panel { display: flex; flex-direction: column; }
+.bdt-loc-maps { margin-left: auto; font-weight: 600; color: #1f9d55; text-decoration: none; font-size: 12px; }
+.bdt-loc-maps:hover { text-decoration: underline; }
+
+/* GPS metric tiles (Latitude / Longitude / Speed). */
+.bdt-loc-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.bdt-loc-tile { border-radius: 8px; padding: 10px 12px; }
+.bdt-loc-tile .lk { font-size: 11px; color: #56666f; margin-bottom: 3px; }
+.bdt-loc-tile .lv { font-size: 15px; font-weight: 800; color: #1a2730; }
+.bdt-loc-tile.lat   { background: #eaf1fb; }
+.bdt-loc-tile.lng   { background: #f1ecfb; }
+.bdt-loc-tile.speed { background: #fdeee2; }
+.bdt-loc-tile.speed .lv { color: #e8701a; }
+
+.bdt-loc-trk-h { font-size: 12px; color: #56666f; margin-bottom: 8px; }
+/* Tracker alarm bit tiles (2 columns). */
+.bdt-loc-bits { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: auto; }
+.bdt-loc-bit { border: 1px solid #e3eaef; border-radius: 8px; padding: 9px 12px; }
+.bdt-loc-bit.alarm { border-color: #f0b3b3; background: #fdecea; }
+.bdt-loc-bit .bk { font-size: 11px; color: #56666f; margin-bottom: 2px; }
+.bdt-loc-bit .bl { font-size: 13px; font-weight: 700; color: #1a2730; }
+.bdt-loc-bit.alarm .bl { color: #d8392b; }
+
+/* RMU info tiles (2 columns). */
+.bdt-rmu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-content: start; flex: 1 1 auto; }
+.bdt-rmu-tile { border-radius: 8px; padding: 10px 12px; background: #f6f9fb; }
+.bdt-rmu-tile .rk { font-size: 11px; color: #56666f; margin-bottom: 3px; }
+.bdt-rmu-tile .rv { font-size: 14px; font-weight: 800; color: #1a2730; letter-spacing: .2px; }
+/* Tint the first two RMU tiles like the reference (green / blue). */
+.bdt-rmu-tile:nth-child(1) { background: #eef9f1; }
+.bdt-rmu-tile:nth-child(2) { background: #eaf1fb; }
+
+@media (max-width: 1200px) { .bdt-loccomms { grid-template-columns: 1fr; } }
+
+/* ===================== BMS info & limits tab ===================== */
+.bdt-bmsinfo { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; align-items: stretch; }
+.bdt-bmsinfo > .bdt-panel, .bdt-bmsinfo-right > .bdt-panel { display: flex; flex-direction: column; }
+.bdt-bmsinfo-right { display: flex; flex-direction: column; gap: 12px; }
+
+/* Identity list — vertical scroll when long. */
+.bdt-ident-list { overflow-y: auto; max-height: 420px; }
+.bdt-ident-list::-webkit-scrollbar { width: 8px; }
+.bdt-ident-list::-webkit-scrollbar-thumb { background: #c3d2cb; border-radius: 6px; }
+.bdt-ident-list::-webkit-scrollbar-track { background: #eef2f5; border-radius: 6px; }
+.bdt-ident-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 2px; border-bottom: 1px solid #f1f5f8; font-size: 13px; }
+.bdt-ident-row:last-child { border-bottom: 0; }
+.bdt-ident-row .ik { color: #56666f; }
+.bdt-ident-row .iv { font-weight: 800; color: #1a2730; font-family: "Consolas", "Menlo", monospace; text-align: right; }
+
+/* Current vs over-current limit bars. */
+.bdt-limits { display: flex; flex-direction: column; gap: 18px; }
+.bdt-limit .lm-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.bdt-limit .lm-title { font-weight: 700; font-size: 13px; color: #1a2730; }
+.bdt-limit .lm-value { font-weight: 800; font-size: 14px; color: #1a2730; }
+/* Track with warning/cut-off dashed markers positioned by percentage. */
+.bdt-limit .lm-track { position: relative; height: 16px; border-radius: 8px; background: #eef2f5; overflow: visible; }
+.bdt-limit .lm-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(90deg, #ff9d4d, #e8701a); }
+.bdt-limit .lm-mark { position: absolute; top: -3px; bottom: -3px; border-left: 2px dashed; }
+.bdt-limit .lm-mark.warn { border-color: #e0a800; }
+.bdt-limit .lm-mark.cut  { border-color: #d8392b; }
+/* Scale labels under the track — flex row prevents label overlap near the cut-off. */
+.bdt-limit .lm-scale { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 6px; font-size: 11px; font-weight: 700; }
+.bdt-limit .lm-scale .s0 { color: #56666f; white-space: nowrap; }
+.bdt-limit .lm-scale .sw { color: #cf9400; white-space: nowrap; margin-left: auto; }
+.bdt-limit .lm-scale .sc { color: #d8392b; white-space: nowrap; margin-left: auto; }
+
+/* Charger set point chips. */
+.bdt-setpoints { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.bdt-setpoint { background: #eef7f1; border-radius: 10px; padding: 12px 14px; }
+.bdt-setpoint .sk { font-size: 11px; color: #56666f; margin-bottom: 4px; }
+.bdt-setpoint .sv { font-size: 18px; font-weight: 800; color: #1a2730; }
+
+@media (max-width: 1200px) {
+    .bdt-bmsinfo { grid-template-columns: 1fr; }
+    .bdt-setpoints { grid-template-columns: 1fr; }
+}
+
+
+/* ===================== Responsive (tablet / phone) ===================== */
+
+/* Tablet and below. */
+@media (max-width: 992px) {
+    .bdt-root { padding: 8px 10px 20px; }
+
+    /* Header + live monitor stack. */
+    .bdt-headrow { flex-direction: column; align-items: stretch; }
+    .bdt-live { justify-content: flex-start; }
+
+    /* Summary: bank identity on its own row, metrics wrap. */
+    .bdt-summary { flex-direction: column; }
+    .bdt-metrics { width: 100%; }
+    .bdt-metric { flex: 1 1 46%; min-width: 140px; }
+
+    /* Battery grid: fewer columns on tablets (wraps into more rows, still no scroll). */
+    .bdt-bankstrip { grid-template-columns: repeat(6, 1fr); }
+
+    /* Overview is already single-column at 1200px; cell grid auto-fits (see .bdt-cellgrid). */
+
+    /* Cell Monitor stacks; thermometers scroll horizontally (already) . */
+    .bdt-cellmon { grid-template-columns: 1fr; }
+
+    /* Energy cards -> 2 cols; panels stack. */
+    .bdt-en-cards { grid-template-columns: repeat(2, 1fr); }
+    .bdt-en-grid { grid-template-columns: 1fr; }
+
+    /* BMS alarm registers + Location + BMS info stack. */
+    .bdt-alarmregs { grid-template-columns: 1fr; }
+    .bdt-loccomms { grid-template-columns: 1fr; }
+    .bdt-bmsinfo { grid-template-columns: 1fr; }
+    .bdt-ident-list { max-height: none; }  /* no inner scroll when stacked full width */
+}
+
+/* Phones (large). */
+@media (max-width: 768px) {
+    /* Tabs scroll horizontally instead of wrapping into a tall block. */
+    .bdt-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .bdt-tabs::-webkit-scrollbar { height: 6px; }
+    .bdt-tabs::-webkit-scrollbar-thumb { background: #c3d2cb; border-radius: 6px; }
+    .bdt-tabs li { white-space: nowrap; flex: 0 0 auto; }
+
+    /* Panel header legend/sub wraps under the title. */
+    .bdt-panel-h { flex-wrap: wrap; }
+    .bdt-cell-legend-inline { margin-left: 0; width: 100%; flex-wrap: wrap; gap: 8px; }
+
+    /* Cell grid auto-fits to the container; just tighten gap + text on phones. */
+    .bdt-cellgrid { gap: 6px; }
+    .bdt-cell .c-v { font-size: 14px; }
+    .bdt-cell-stats { flex-wrap: wrap; gap: 10px; }
+    .bdt-cell-stats .bdt-cell-note { margin-left: 0; width: 100%; }
+
+    /* Cell Monitor voltage bars: let them scroll if too many. */
+    .bdt-cvchart { overflow-x: auto; }
+    .bdt-cvbar { min-width: 26px; }
+    .bdt-cvstats { grid-template-columns: repeat(2, 1fr); }
+
+    /* Energy: cards single column, chips/setpoints stack. */
+    .bdt-en-cards { grid-template-columns: 1fr; }
+    .bdt-en-chips { grid-template-columns: 1fr; }
+    .bdt-setpoints { grid-template-columns: 1fr; }
+
+    /* Location + BMS info tiles single column. */
+    .bdt-loc-metrics { grid-template-columns: 1fr; }
+    .bdt-loc-bits { grid-template-columns: 1fr; }
+    .bdt-rmu-grid { grid-template-columns: 1fr; }
+
+    /* Metric cards full width. */
+    .bdt-metric { flex: 1 1 100%; }
+
+    /* Phones: fewer columns so cards stay readable (grid wraps into more rows). */
+    .bdt-bankstrip { grid-template-columns: repeat(3, 1fr); }
+
+    /* Health checks single column. */
+    .bdt-health-checks { columns: 1; }
+}
+
+/* Small phones. */
+@media (max-width: 560px) {
+    .bdt-root { font-size: 12px; }
+    .bdt-bankid-name { font-size: 16px; }
+
+    /* Cell grid auto-fits; allow narrower cells on very small screens. */
+    .bdt-cellgrid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+
+    /* Health donut smaller. */
+    .bdt-donut { width: 90px; height: 90px; }
+    .bdt-en-donut { width: 140px; height: 140px; }
+
+    /* Limit scale labels wrap under the bar if needed. */
+    .bdt-limit .lm-scale { flex-wrap: wrap; }
+    .bdt-limit .lm-scale .sw,
+    .bdt-limit .lm-scale .sc { margin-left: 0; }
+}

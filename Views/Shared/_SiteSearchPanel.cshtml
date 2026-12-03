@@ -1,0 +1,30 @@
+@*
+    _SiteSearchPanel.cshtml — reusable site filter used across modules.
+    Fields: Location (dropdown), Site ID + Site Name (typeahead). Markup only — the bind
+    logic is the shared ~/js/shared/site-filter.js (Location load + Site typeahead +
+    captured backend Id). Render with:  <partial name="_SiteSearchPanel" />
+    Element IDs are stable so site-filter.js can wire to them:
+        ssfLocation, ssfSiteId, ssfSiteName, ssfSiteBackendId, ssfSiteIdList, ssfSiteNameList
+*@
+
+<div class="ssp-row">
+    <div class="ssp-field">
+        <label for="ssfLocation">Location</label>
+        <select id="ssfLocation" class="ssp-input">
+            <option value="">All Locations</option>
+        </select>
+    </div>
+
+    <div class="ssp-field ssp-ac-wrap">
+        <label for="ssfSiteId">Site ID</label>
+        <input type="text" id="ssfSiteId" class="ssp-input" placeholder="Search Site ID…" autocomplete="off" />
+        <input type="hidden" id="ssfSiteBackendId" value="" />
+        <div class="sf-ac-list ssp-ac-list" id="ssfSiteIdList"></div>
+    </div>
+
+    <div class="ssp-field ssp-ac-wrap">
+        <label for="ssfSiteName">Site Name</label>
+        <input type="text" id="ssfSiteName" class="ssp-input" placeholder="Search Site Name…" autocomplete="off" />
+        <div class="sf-ac-list ssp-ac-list" id="ssfSiteNameList"></div>
+    </div>
+</div>

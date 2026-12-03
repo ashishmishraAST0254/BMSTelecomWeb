@@ -1,0 +1,185 @@
+﻿@*
+    Battery Digital Twin â€” right-side "Filters" slide panel (TelecomWebCore).
+    Matches the reference: header with filter icon + close; three fields each with a
+    coloured round icon (Site ID / Site Name as search inputs with a magnifier + example
+    hint; Location as a dropdown); full-width "Apply Filters" and "Reset" buttons; a
+    light-blue info note. Slides in from the right over a dim overlay.
+    On Apply it calls window.bdtApplyFilter({siteId, siteName, location}) defined in
+    /js/Dashboard/BatteryDigitalTwin.js to reload the dashboard for the selection.
+    Icons use FA4 names (v4-shims maps them under FA6, as the page already does).
+*@
+
+<!-- Floating trigger tab on the right edge (compact, vertical "Filters" label) -->
+<div id="bdtFilterTab" class="bdt-filter-tab" title="Filters">
+    <span class="bdt-filter-tab-label">Filters</span>
+</div>
+
+<!-- Dim overlay behind the panel -->
+<div id="bdtFilterOverlay" class="bdt-filter-overlay"></div>
+
+<!-- Right slide panel -->
+<aside id="bdtFilterPanel" class="bdt-filter-panel" aria-hidden="true">
+    <div class="bdt-filter-head">
+        <span class="bdt-filter-title"><i class="fa fa-filter"></i> Filters</span>
+        <button type="button" class="bdt-filter-close" id="bdtFilterClose" title="Close">&times;</button>
+    </div>
+
+    <div class="bdt-filter-body">
+        <!-- Hidden: the backend site primary key captured when a suggestion is picked. -->
+        <input type="hidden" id="bdtfSiteBackendId" value="" />
+
+        <!-- Site ID -->
+        <div class="bdt-filter-field">
+            <label for="bdtfSiteId" class="bdt-filter-label">
+                <span class="bdt-filter-ficon site"><i class="fa fa-hashtag"></i></span> Site ID
+            </label>
+            <div class="bdt-filter-search bdt-ac-wrap">
+                <i class="fa fa-search"></i>
+                <input type="text" id="bdtfSiteId" class="bdt-filter-input" placeholder="Search by Site ID..." autocomplete="off" />
+                <div class="bdt-ac-list" id="bdtfSiteIdList"></div>
+            </div>
+            <div class="bdt-filter-hint">e.g. BSMHRRGD0363</div>
+        </div>
+
+        <!-- Site Name -->
+        <div class="bdt-filter-field">
+            <label for="bdtfSiteName" class="bdt-filter-label">
+                <span class="bdt-filter-ficon name"><i class="fa fa-check"></i></span> Site Name
+            </label>
+            <div class="bdt-filter-search bdt-ac-wrap">
+                <i class="fa fa-search"></i>
+                <input type="text" id="bdtfSiteName" class="bdt-filter-input" placeholder="Search by Site Name..." autocomplete="off" />
+                <div class="bdt-ac-list" id="bdtfSiteNameList"></div>
+            </div>
+            <div class="bdt-filter-hint">e.g. Shakti Solar Plant</div>
+        </div>
+
+        <!-- Location -->
+        <div class="bdt-filter-field">
+            <label for="bdtfLocation" class="bdt-filter-label">
+                <span class="bdt-filter-ficon loc"><i class="fa fa-plus"></i></span> Location
+            </label>
+            <div class="bdt-filter-selectwrap">
+                <i class="fa fa-map-marker"></i>
+                <select id="bdtfLocation" class="bdt-filter-select">
+                    <option value="">Select Location</option>
+                </select>
+                <i class="fa fa-angle-down bdt-filter-caret"></i>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <button type="button" class="bdt-filter-btn primary" id="bdtFilterApply">
+            <i class="fa fa-filter"></i> Apply Filters
+        </button>
+        <button type="button" class="bdt-filter-btn ghost" id="bdtFilterReset">
+            <i class="fa fa-undo"></i> Reset
+        </button>
+
+        <!-- Info note -->
+        <div class="bdt-filter-note">
+            <i class="fa fa-info-circle"></i>
+            <span>Select Site ID, Site Name or Location to view filtered data. You can also clear filters anytime.</span>
+        </div>
+    </div>
+</aside>
+
+<style>
+    .bdt-filter-tab {
+        position: fixed; top: 180px; right: 0; z-index: 1200;
+        display: flex; align-items: center; justify-content: center;
+        background: #3eb54d; color: #fff; padding: 6px 4px;
+        border-radius: 6px 0 0 6px; cursor: pointer; font-size: 11px; font-weight: 600;
+        box-shadow: -2px 2px 6px rgba(0,0,0,.2); transition: background .2s ease;
+    }
+    .bdt-filter-tab:hover { background: #349a41; }
+    .bdt-filter-tab .bdt-filter-tab-label { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: .5px; }
+
+    .bdt-filter-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 1250;
+        opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease;
+    }
+    .bdt-filter-overlay.active { opacity: 1; visibility: visible; }
+
+    .bdt-filter-panel {
+        position: fixed; top: 0; right: 0; height: 100vh; width: 360px; max-width: 90vw;
+        background: #fff; z-index: 1300;
+        box-shadow: -8px 0 24px rgba(0,0,0,.22);
+        transform: translateX(100%); transition: transform .3s ease-in-out;
+        display: flex; flex-direction: column; font-family: "Segoe UI", Arial, sans-serif; color: #26313a;
+    }
+    .bdt-filter-panel.active { transform: translateX(0); }
+
+    .bdt-filter-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 16px 18px; border-bottom: 1px solid #eef2f5;
+    }
+    .bdt-filter-title { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+    .bdt-filter-title .fa { color: #3eb54d; font-size: 18px; }
+    .bdt-filter-close { background: none; border: none; font-size: 24px; line-height: 1; color: #8a97a1; cursor: pointer; }
+    .bdt-filter-close:hover { color: #26313a; }
+
+    .bdt-filter-body { padding: 18px; flex: 1 1 auto; overflow-y: auto; }
+
+    .bdt-filter-field { margin-bottom: 20px; }
+    .bdt-filter-label { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; color: #26313a; margin-bottom: 10px; }
+    .bdt-filter-ficon {
+        width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+        color: #fff; font-size: 11px; flex: 0 0 auto;
+    }
+    .bdt-filter-ficon.site { background: #2e8b57; }
+    .bdt-filter-ficon.name { background: #2ecc71; }
+    .bdt-filter-ficon.loc  { background: #27ae60; }
+
+    .bdt-filter-search { position: relative; }
+    .bdt-filter-search .fa-search { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: #9aa7b1; font-size: 13px; }
+    .bdt-filter-input {
+        width: 100%; padding: 10px 12px 10px 34px; font-size: 13px; color: #26313a;
+        border: 1px solid #e0e6ea; border-radius: 10px; outline: none; box-sizing: border-box;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .bdt-filter-input:focus { border-color: #3eb54d; box-shadow: 0 0 0 3px rgba(62,181,77,.15); }
+    .bdt-filter-hint { margin-top: 6px; font-size: 12px; color: #9aa7b1; }
+
+    /* Autocomplete suggestion list */
+    .bdt-ac-wrap { position: relative; }
+    .bdt-ac-list {
+        position: absolute; top: calc(100% + 2px); left: 0; right: 0; z-index: 10;
+        background: #fff; border: 1px solid #e0e6ea; border-radius: 10px;
+        box-shadow: 0 6px 18px rgba(0,0,0,.12); max-height: 240px; overflow-y: auto; display: none;
+    }
+    .bdt-ac-list.open { display: block; }
+    /* The shared site-filter.js renders rows as .sf-ac-item / .sf-ac-empty. */
+    .sf-ac-item { padding: 8px 12px; cursor: pointer; font-size: 13px; color: #26313a; border-bottom: 1px solid #f2f5f7; }
+    .sf-ac-item:last-child { border-bottom: none; }
+    .sf-ac-item:hover, .sf-ac-item.active { background: #eef7f0; }
+    .sf-ac-item .ac-id { font-weight: 700; color: #2e8b57; }
+    .sf-ac-item .ac-name { color: #6b7883; margin-left: 6px; }
+    .sf-ac-empty { padding: 8px 12px; font-size: 12px; color: #9aa7b1; }
+
+    .bdt-filter-selectwrap { position: relative; }
+    .bdt-filter-selectwrap > .fa-map-marker { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: #9aa7b1; font-size: 14px; pointer-events: none; }
+    .bdt-filter-caret { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: #9aa7b1; pointer-events: none; }
+    .bdt-filter-select {
+        width: 100%; padding: 10px 30px 10px 34px; font-size: 13px; color: #26313a;
+        border: 1px solid #e0e6ea; border-radius: 10px; outline: none; box-sizing: border-box;
+        appearance: none; -webkit-appearance: none; -moz-appearance: none; background: #fff; cursor: pointer;
+    }
+    .bdt-filter-select:focus { border-color: #3eb54d; box-shadow: 0 0 0 3px rgba(62,181,77,.15); }
+
+    .bdt-filter-btn {
+        width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+        border: 1px solid transparent; margin-top: 4px;
+    }
+    .bdt-filter-btn.primary { background: #3eb54d; color: #fff; box-shadow: 0 2px 6px rgba(62,181,77,.3); }
+    .bdt-filter-btn.primary:hover { background: #349a41; }
+    .bdt-filter-btn.ghost { background: #eef2f5; color: #6b7883; margin-top: 10px; }
+    .bdt-filter-btn.ghost:hover { background: #e4eaee; color: #26313a; }
+
+    .bdt-filter-note {
+        display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 14px;
+        background: #eaf3fb; border: 1px solid #d4e6f6; border-radius: 10px; font-size: 12.5px; color: #4a6b86; line-height: 1.5;
+    }
+    .bdt-filter-note .fa { color: #4a90d9; margin-top: 2px; }
+</style>

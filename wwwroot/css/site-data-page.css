@@ -1,0 +1,75 @@
+/*
+ * site-data-page.css - shared styles for the Live Site Operations grid pages
+ * (Site Operational Data, Raw Feed Log): filter bar, Search/Export buttons, empty-state box
+ * and the jqGrid theme. Loaded after master.css and search-panels.css.
+ */
+
+/* White page background on these screens (the app default is light grey). This stylesheet is only
+   linked from the Live Site Operations grid pages, so other screens keep the default. */
+body { background: #fff; }
+
+.sod { padding: 5px; }
+
+.sod-filterbar {
+    display: flex; flex-direction: column; gap: 14px;
+    background: #fff; border: 1px solid #e3eaef; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;
+}
+/* Search sits on its own row BELOW the Time Period panel. */
+.sod-actions { display: flex; gap: 10px; margin: 1px 0;background-color:#3eb54d; }
+.sod-btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent;
+}
+.sod-btn.primary { background: #3eb54d; color: #fff; }
+.sod-btn.primary:hover { background: #349a41; }
+.sod-btn.secondary { background: #fff; color: #1f7a3a; border-color: #3eb54d; }
+.sod-btn.secondary:hover { background: #eef8f0; }
+.sod-btn:disabled { opacity: .65; cursor: not-allowed; }
+.sod-empty {
+    padding: 28px 16px; text-align: center; font-size: 15px; font-weight: 600; color: #6b7a86;
+    background: #fff; border: 1px solid #e3eaef; border-radius: 12px;
+}
+.sod-empty[hidden] { display: none; }
+/* Autocomplete list styles (.ssp-ac-list / .sf-ac-item) live in search-panels.css. */
+
+/* Outer wrapper CLIPS — the grid's own body div owns the (inner) horizontal scroll. */
+.sod-grid-wrap { background: #fff; border: 1px solid #e3eaef; padding: 0; overflow: hidden; }
+
+/* ---- jqGrid theme: COLOURS + SAFE PADDING ----
+   Padding is OK to change as long as header (th) and body (td) use the SAME
+   HORIZONTAL padding (column alignment depends on width, not height). Vertical
+   padding can grow freely for a roomier look (like the legacy ace grid). */
+
+/* Caption bar = solid green, white title, left-aligned */
+#sodGridWrap .ui-jqgrid .ui-jqgrid-titlebar {
+    background: #5cb85c; color: #fff; font-weight: 600; font-size: 14px; text-align: left;
+}
+/* Column header: light grey, black bold, centered. */
+#sodGridWrap .ui-jqgrid .ui-jqgrid-labels th,
+#sodGridWrap .ui-jqgrid .ui-jqgrid-htable { background: #f5f5f5; }
+#sodGridWrap .ui-jqgrid .ui-jqgrid-labels th div {
+    color: #000; font-weight: 700; text-align: center; padding: 8px 10px;
+}
+/* Long column titles WRAP onto several lines instead of being cut off. jqGrid's own CSS forces
+   every header cell onto one line (white-space: nowrap) and hides the overflow, which clipped
+   titles like "Cumulative State Of Charge ...". overflow-wrap:anywhere also breaks a single very
+   long word (e.g. "Averagedischargecurrent...") so it can never overflow its column. */
+#sodGridWrap .ui-jqgrid .ui-jqgrid-labels th.ui-th-column {
+    white-space: normal; overflow: visible; vertical-align: middle;
+}
+#sodGridWrap .ui-jqgrid .ui-jqgrid-labels th.ui-th-column div {
+    white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3;
+}
+/* Body cells: roomy padding + the legacy light border. Same 10px horizontal padding
+   as the header cell's inner div keeps columns aligned. */
+#sodGridWrap .ui-jqgrid tr.jqgrow td {
+    color: #26313a; padding: 10px 10px; border-bottom: 1px solid #E1E1E1; border-color: #E1E1E1;
+}
+
+
+/* Long-text columns (cfg.wrapColumns in site-data-grid.js, e.g. Raw Feed Log "Message"):
+   jqGrid cells default to a single no-wrap line that is clipped; here the full text is shown,
+   wrapping anywhere (raw messages often have no spaces) and left-aligned. */
+#sodGridWrap .ui-jqgrid tr.jqgrow td.sod-wrap {
+    white-space: normal; word-break: break-all; overflow: visible; text-overflow: clip; text-align: left;
+}

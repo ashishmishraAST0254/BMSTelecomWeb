@@ -1,0 +1,108 @@
+@{
+    ViewData["Title"] = "Equipment Master";
+}
+@Html.AntiForgeryToken()
+
+<div class="mstr em-page">
+    <div class="em-tabs" id="emTabs" role="tablist">
+        <button type="button" class="em-tab active" data-tab="item">Item<small></small></button>
+        <button type="button" class="em-tab" data-tab="category">Category<small></small></button>
+        <button type="button" class="em-tab" data-tab="make">Make<small></small></button>
+        <button type="button" class="em-tab" data-tab="capacity">Capacity<small></small></button>
+        <button type="button" class="em-tab" data-tab="description">Description<small></small></button>
+        <button type="button" class="em-tab" data-tab="code">Code<small></small></button>
+    </div>
+
+    <div class="em-bar">
+        <select id="fItem" title="Filter by item"></select>
+        <select id="fMake" title="Filter by make"></select>
+        <select id="fDescription" title="Filter by description"></select>
+        <input id="fSearch" class="grow" placeholder="Search name..." autocomplete="off" />
+        <button class="mstr-btn" id="btnAddEquipment"><i class="fa-solid fa-plus"></i> <span id="btnAddText">Add Item</span></button>
+    </div>
+
+    <div class="mstr-card">
+        <table class="mstr-table" id="equipmentTable">
+            <thead></thead>
+            <tbody>
+                <tr><td class="mstr-loading">Loading…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Create/Edit modal (fields are shown per tab) -->
+<div class="mstr-modal" id="equipmentModal">
+    <div class="mstr-dialog">
+        <div class="mstr-dialog-h"><span id="equipmentModalTitle">Add Item</span><button class="mstr-x" data-close>&times;</button></div>
+        <div class="mstr-dialog-b">
+            <input type="hidden" id="eId" />
+            <div class="mstr-field" data-for="category make capacity description code">
+                <label for="eItem">Item</label>
+                <select id="eItem"></select>
+            </div>
+            <div class="mstr-field" data-for="description code">
+                <label for="eMake">Make</label>
+                <select id="eMake"></select>
+            </div>
+            <div class="mstr-field" data-for="code">
+                <label for="eDescription">Description</label>
+                <select id="eDescription"></select>
+            </div>
+            <div class="em-row" data-for="capacity">
+                <div class="mstr-field">
+                    <label for="eCapValue">Value</label>
+                    <input id="eCapValue" type="number" min="0" step="0.01" placeholder="100" />
+                </div>
+                <div class="mstr-field">
+                    <label for="eUnit">Unit</label>
+                    <select id="eUnit">
+                        <option value="Ah">Ah</option>
+                        <option value="kW">kW</option>
+                        <option value="kVA">kVA</option>
+                        <option value="V">V</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mstr-field">
+                <label for="eName" id="eNameLabel">Item Name</label>
+                <input id="eName" maxlength="150" autocomplete="off" />
+            </div>
+            <div class="mstr-field" data-for="description">
+                <label for="eVolt">Nominal Voltage (V)</label>
+                <input id="eVolt" type="number" min="0" step="0.01" placeholder="48" />
+            </div>
+            <label class="mstr-check"><input type="checkbox" id="eActive" checked /> Active</label>
+        </div>
+        <div class="mstr-dialog-f">
+            <button class="mstr-btn-ghost" data-close>Close</button>
+            <button class="mstr-btn" id="eSave"><i class="fa-solid fa-check"></i> Save</button>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/master.css" asp-append-version="true" />
+    <style>
+        .mstr.em-page { padding: 5px; }
+        .em-page .mstr-table th { padding: 7px 10px; }
+        .em-page .mstr-table td { padding: 4px 10px; }
+        .em-page .mstr-iconbtn { width: 28px; height: 28px; }
+        .em-page .mstr-btn { height: 32px; padding: 0 12px; }
+        .em-tabs { display: flex; gap: 4px; border-bottom: 2px solid #e3eaef; margin: 0 0 6px; flex-wrap: wrap; }
+        .em-tab { padding: 6px 14px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 13px; font-weight: 600; color: #56666f; background: #f6f9fb; }
+        .em-tab.active { background: #fff; color: #1f9d55; border-color: #e3eaef; position: relative; top: 2px; }
+        .em-tab small { color: #9aa7b1; font-weight: 500; margin-left: 4px; }
+        .em-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+        .em-bar select, .em-bar input { height: 32px; border: 1px solid #d4dee5; border-radius: 8px; padding: 0 10px; font-size: 13px; }
+        .em-bar .grow { flex: 1; min-width: 180px; }
+        .em-row { display: flex; gap: 10px; }
+        .em-row > .mstr-field { flex: 1; }
+        .mstr-field select { height: 42px; border: 1px solid #dbe3e8; border-radius: 9px; padding: 0 10px; font-size: 14px; outline: none; background: #fff; }
+        .mstr-field select:focus { border-color: #1f9d55; box-shadow: 0 0 0 3px rgba(31,157,85,.12); }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/js/master-equipment.js" asp-append-version="true"></script>
+}

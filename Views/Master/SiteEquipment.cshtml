@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Site Equipment";
+}
+@Html.AntiForgeryToken()
+
+@* Standalone Site Equipment page (its menu item is switched off; the same panel is the
+   "Site Equipment" tab of Site Management). *@
+<div class="mstr se-page">
+    <!-- Common site search panel (Location + Site ID / Site Name typeahead), bound by site-filter.js -->
+    <div class="se-sitebar">
+        <partial name="_SiteSearchPanel" />
+        <button type="button" class="mstr-btn" id="seSearch"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+    </div>
+
+    <partial name="_SiteEquipmentPanel" />
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/master.css" asp-append-version="true" />
+    <!-- Shared Site Search panel styles. -->
+    <link rel="stylesheet" href="~/css/search-panels.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site-management.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <!-- Shared Site filter logic (Location + Site ID/Name typeahead). -->
+    <script src="~/js/shared/site-filter.js" asp-append-version="true"></script>
+    <script src="~/js/master-site-equipment.js" asp-append-version="true"></script>
+}

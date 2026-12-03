@@ -1,0 +1,128 @@
+@{
+    ViewData["Title"] = "User Master";
+}
+@Html.AntiForgeryToken()
+
+<div class="mstr">
+    <div class="mstr-head">
+        <div>
+            <h1 class="mstr-title"><i class="fa-solid fa-user"></i> User Master</h1>
+            <p class="mstr-sub">Create users, assign roles, and manage their status.</p>
+        </div>
+        <button class="mstr-btn" id="btnAddUser"><i class="fa-solid fa-user-plus"></i> Add User</button>
+    </div>
+
+    <div class="mstr-card">
+        <table class="mstr-table" id="userTable">
+            <thead>
+                <tr>
+                    <th>#</th><th>Username</th><th>Display Name</th><th>Email</th><th>Contact</th>
+                    <th>Roles</th><th>Status</th><th class="ta-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="8" class="mstr-loading">Loading users…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Create modal -->
+<div class="mstr-modal" id="createModal">
+    <div class="mstr-dialog">
+        <div class="mstr-dialog-h"><span>Add User</span><button class="mstr-x" data-close>&times;</button></div>
+        <div class="mstr-dialog-b">
+            <div class="mstr-field">
+                <label>Username</label>
+                <input id="cuUsername" placeholder="e.g. ashish" autocomplete="off" />
+            </div>
+            <div class="mstr-field">
+                <label>Display Name</label>
+                <input id="cuDisplay" placeholder="e.g. Ashish Mishra" autocomplete="off" />
+            </div>
+            <div class="mstr-field">
+                <label>Email</label>
+                <input id="cuEmail" type="email" placeholder="e.g. ashish@example.com" autocomplete="off" />
+            </div>
+            <div class="mstr-field">
+                <label>Contact Number</label>
+                <div class="mstr-phone">
+                    <select id="cuCode" class="mstr-ccode"></select>
+                    <input id="cuContact" type="tel" placeholder="e.g. 9876543210" autocomplete="off" />
+                </div>
+            </div>
+            <div id="cuResult" class="mstr-pw" style="display:none;"></div>
+        </div>
+        <div class="mstr-dialog-f">
+            <button class="mstr-btn-ghost" data-close>Close</button>
+            <button class="mstr-btn" id="cuSave"><i class="fa-solid fa-check"></i> Create</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit modal -->
+<div class="mstr-modal" id="editModal">
+    <div class="mstr-dialog">
+        <div class="mstr-dialog-h"><span>Edit User</span><button class="mstr-x" data-close>&times;</button></div>
+        <div class="mstr-dialog-b">
+            <input type="hidden" id="euId" />
+            <div class="mstr-field">
+                <label>Username</label>
+                <input id="euUsername" disabled />
+            </div>
+            <div class="mstr-field">
+                <label>Display Name</label>
+                <input id="euDisplay" />
+            </div>
+            <div class="mstr-field">
+                <label>Email</label>
+                <input id="euEmail" type="email" placeholder="e.g. ashish@example.com" autocomplete="off" />
+            </div>
+            <div class="mstr-field">
+                <label>Contact Number</label>
+                <div class="mstr-phone">
+                    <select id="euCode" class="mstr-ccode"></select>
+                    <input id="euContact" type="tel" placeholder="e.g. 9876543210" autocomplete="off" />
+                </div>
+            </div>
+            <label class="mstr-check"><input type="checkbox" id="euActive" /> Active</label>
+            <div id="euResetPw" class="mstr-pw" style="display:none;"></div>
+        </div>
+        <div class="mstr-dialog-f">
+            <button class="mstr-btn-ghost" id="euReset"><i class="fa-solid fa-key"></i> Reset Password</button>
+            <button class="mstr-btn" id="euSave"><i class="fa-solid fa-check"></i> Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Access modal (roles + clients, saved together) -->
+<div class="mstr-modal" id="accessModal">
+    <div class="mstr-dialog mstr-dialog-wide">
+        <div class="mstr-dialog-h"><span>Assign Access</span><button class="mstr-x" data-close>&times;</button></div>
+        <div class="mstr-dialog-b">
+            <div class="mstr-rolesub" id="amUserName"></div>
+            <div class="mstr-access-grid">
+                <div>
+                    <div class="mstr-access-h"><i class="fa-solid fa-user-shield"></i> Roles</div>
+                    <div id="amRoles" class="mstr-checklist"></div>
+                </div>
+                <div>
+                    <div class="mstr-access-h"><i class="fa-solid fa-users"></i> Clients</div>
+                    <div id="amClients" class="mstr-checklist"></div>
+                </div>
+            </div>
+        </div>
+        <div class="mstr-dialog-f">
+            <button class="mstr-btn-ghost" data-close>Close</button>
+            <button class="mstr-btn" id="amSave"><i class="fa-solid fa-check"></i> Save Access</button>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/master.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/master-user.js" asp-append-version="true"></script>
+}

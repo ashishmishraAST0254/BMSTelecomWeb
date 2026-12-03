@@ -1,0 +1,246 @@
+@using System.Security.Claims
+@using System.Text.Json
+@using Microsoft.AspNetCore.Html
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using TelecomWebCore.Services.DataService
+@inject TelecomWebCore.Services.SessionTimeoutOptions SessionTimeout
+@{
+    // Show the user's display name (stored as a claim at login); fall back to the login id.
+    var displayName = User?.FindFirst("DisplayName")?.Value;
+    var user = !string.IsNullOrWhiteSpace(displayName) ? displayName.Trim() : (User?.Identity?.Name ?? "User");
+    var initial = string.IsNullOrEmpty(user) ? "U" : user.Substring(0, 1).ToUpperInvariant();
+    var currentPath = ViewContext.HttpContext.Request.Path.Value ?? "";
+
+    // A path is navigable only when it's a real URL (not null/empty/"#").
+    bool IsNavigable(string? path) => !string.IsNullOrWhiteSpace(path) && path != "#";
+    bool IsActivePath(string? path) =>
+        IsNavigable(path) &&
+        string.Equals(currentPath.TrimEnd('/'), path!.TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
+
+    // Role-based menu stored as a claim at login (serialized tree from TelecomDataService).
+    var menuJson = User?.FindFirst("Menu")?.Value;
+    List<MenuItem> menu = new();
+    if (!string.IsNullOrWhiteSpace(menuJson))
+    {
+        try
+        {
+            menu = JsonSerializer.Deserialize<List<MenuItem>>(
+                menuJson,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web)) ?? new();
+        }
+        catch { menu = new(); }
+    }
+
+    // ---- recursive sidebar renderer (any depth) ----
+    // True if this node or ANY descendant is the current page (used to auto-open groups).
+    Func<MenuItem, bool> isActiveTree = null!;
+    isActiveTree = item =>
+        IsActivePath(item.Path) ||
+        (item.Children != null && item.Children.Any(c => isActiveTree(c)));
+
+    // Finds the breadcrumb trail (root -> current) by locating the menu node whose path
+    // matches the current page; falls back to a group that merely contains it. Returns the
+    // ancestor chain so the breadcrumb reflects the real menu hierarchy dynamically.
+    Func<IEnumerable<MenuItem>, List<MenuItem>, List<MenuItem>?> findTrail = null!;
+    findTrail = (nodes, ancestors) =>
+    {
+        foreach (var node in nodes)
+        {
+            var path = new List<MenuItem>(ancestors) { node };
+            if (IsActivePath(node.Path))
+                return path;
+            if (node.Children != null && node.Children.Count > 0)
+            {
+                var hit = findTrail(node.Children, path);
+                if (hit != null) return hit;
+            }
+        }
+        return null;
+    };
+    var menuTrail = findTrail(menu, new List<MenuItem>());
+
+    // Builds one <li> for a menu node. Nodes with children render as a collapsible group
+    // whose <ul> contains the recursively-rendered child <li>s; leaf nodes render a link.
+    Func<MenuItem, int, IHtmlContent> renderNode = null!;
+    renderNode = (item, level) =>
+    {
+        var li = new TagBuilder("li");
+        var hasChildren = item.Children != null && item.Children.Count > 0;
+        var icon = string.IsNullOrWhiteSpace(item.Icon)
+            ? (level == 0 ? "fa-solid fa-folder" : "fa-regular fa-circle")
+            : item.Icon;
+
+        if (hasChildren)
+        {
+            // Collapsible group. Its own path (if any) is ignored for navigation.
+            li.AddCssClass("nav-parent");
+            if (isActiveTree(item)) li.AddCssClass("open");
+            li.Attributes["data-level"] = level.ToString();
+            var groupId = $"navParent_{item.Id}";
+            li.Attributes["id"] = groupId;
+
+            var toggle = new TagBuilder("a");
+            toggle.AddCssClass("nav-parent-toggle");
+            toggle.Attributes["href"] = "#";
+            toggle.Attributes["data-parent"] = groupId;
+            toggle.InnerHtml.AppendHtml($"<span class=\"np-ico\"><i class=\"{icon}\"></i></span>");
+            var titleSpan = new TagBuilder("span");
+            titleSpan.InnerHtml.Append(item.Title);   // encoded
+            toggle.InnerHtml.AppendHtml(titleSpan);
+            toggle.InnerHtml.AppendHtml("<span class=\"np-arrow\"><i class=\"fa-solid fa-chevron-right\"></i></span>");
+            li.InnerHtml.AppendHtml(toggle);
+
+            var ul = new TagBuilder("ul");
+            ul.AddCssClass("nav-children");
+            foreach (var child in item.Children!)
+                ul.InnerHtml.AppendHtml(renderNode(child, level + 1));
+            li.InnerHtml.AppendHtml(ul);
+        }
+        else
+        {
+            // Leaf: a direct navigation link.
+            li.AddCssClass(level == 0 ? "nav-parent" : "nav-leaf");
+            li.Attributes["data-level"] = level.ToString();
+            var a = new TagBuilder("a");
+            if (IsActivePath(item.Path)) a.AddCssClass("active");
+            a.Attributes["href"] = IsNavigable(item.Path) ? item.Path : "#";
+            a.InnerHtml.AppendHtml($"<span class=\"np-ico\"><i class=\"{icon}\"></i></span>");
+            var titleSpan = new TagBuilder("span");
+            titleSpan.InnerHtml.Append(item.Title);   // encoded
+            a.InnerHtml.AppendHtml(titleSpan);
+            li.InnerHtml.AppendHtml(a);
+        }
+        return li;
+    };
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] • Shakti EMS Digital Twins</title>
+    <link rel="icon" type="image/png" href="~/images/Titlelogo.png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <!-- Top bar (green) -->
+    <header class="app-topbar">
+        <button class="tb-burger" id="tbBurger" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+        <div class="tb-logo">
+            <img src="~/images/logo.png" alt="Applied Energy" />
+        </div>
+        <div class="tb-right">
+            <div class="tb-user">
+                <span class="tb-avatar">@initial</span>
+                <span><small>Welcome,</small> @user</span>
+            </div>
+            <form asp-controller="Account" asp-action="Logout" method="post" style="margin:0;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="tb-logout" title="Log out"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Sidebar: rendered dynamically from the user's role-permitted menu (any depth) -->
+    <aside class="app-sidebar" id="appSidebar">
+        <ul class="app-nav">
+            @foreach (var top in menu)
+            {
+                @renderNode(top, 0)
+            }
+        </ul>
+    </aside>
+
+    <div class="app-scrim" id="appScrim"></div>
+
+    <!-- Main content -->
+    <main class="app-main">
+        <!-- Breadcrumb bar (like TelecomMVCWeb): Home > ... > current page.
+             Built dynamically from the menu hierarchy (menuTrail). If the current page
+             isn't in the menu, a view may supply ViewData["Breadcrumbs"]; otherwise it
+             falls back to the page title. -->
+        @{
+            var crumbs = new List<(string Label, string? Url)>();
+            if (menuTrail != null && menuTrail.Count > 0)
+            {
+                for (int i = 0; i < menuTrail.Count; i++)
+                {
+                    var node = menuTrail[i];
+                    var isLast = i == menuTrail.Count - 1;
+                    // Non-last navigable nodes become links; groups (no real path) and the
+                    // current page render as plain labels.
+                    string? url = (!isLast && IsNavigable(node.Path)) ? node.Path : null;
+                    crumbs.Add((node.Title, url));
+                }
+            }
+            else
+            {
+                var supplied = ViewData["Breadcrumbs"] as List<(string Label, string? Url)>;
+                if (supplied != null)
+                {
+                    crumbs = supplied;
+                }
+                else
+                {
+                    var pageTitle = ViewData["Title"]?.ToString() ?? "";
+                    if (!string.IsNullOrWhiteSpace(pageTitle))
+                        crumbs.Add((pageTitle, null));
+                }
+            }
+        }
+        <nav class="app-breadcrumbs" aria-label="Breadcrumb">
+            <ol class="bc-list">
+                <li class="bc-item">
+                    <a asp-controller="Dashboard" asp-action="BatteryDigitalTwin" class="bc-home">
+                        <i class="fa-solid fa-house"></i> Home
+                    </a>
+                </li>
+                @foreach (var (label, url) in crumbs)
+                {
+                    <li class="bc-sep"><i class="fa-solid fa-chevron-right"></i></li>
+                    @if (!string.IsNullOrWhiteSpace(url))
+                    {
+                        <li class="bc-item"><a href="@url">@label</a></li>
+                    }
+                    else
+                    {
+                        <li class="bc-item bc-active">@label</li>
+                    }
+                }
+            </ol>
+        </nav>
+
+        <div class="app-main-inner">
+            @RenderBody()
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        // Base URL used by page scripts (e.g. the Battery Digital Twin dashboard) to build
+        // server endpoints like RootUrl + "Dashboard/GetBatteryDigitalTwin".
+        window.RootUrl = '@Url.Content("~/")';
+        // Idle session timeout (see ~/js/idle-timeout.js and Session:IdleTimeoutMinutes).
+        window.AppSession = {
+            idleMinutes: @SessionTimeout.IdleTimeoutMinutes,
+            keepAliveUrl: '@Url.Action("KeepAlive", "Account")',
+            loginUrl: '@Url.Action("Login", "Account")'
+        };
+    </script>
+    <!-- SweetAlert2 powers all alert/confirm/error/success/toast dialogs via App.ui.
+         Using the jsDelivr CDN. To run offline later, download it to
+         wwwroot/lib/sweetalert2/sweetalert2.all.min.js and swap this src back. -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <!-- Shared jQuery AJAX + UI helpers (App.ajax / App.ui) reused across screens. -->
+    <script src="~/js/common-ajax.js" asp-append-version="true"></script>
+    <!-- Top-bar burger + parent-menu expand/collapse (no inline JS). -->
+    <script src="~/js/layout-nav.js" asp-append-version="true"></script>
+    <!-- Logs the user out after the idle timeout (no mouse/keyboard/touch activity). -->
+    <script src="~/js/idle-timeout.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

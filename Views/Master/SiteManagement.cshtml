@@ -1,0 +1,108 @@
+@{
+    ViewData["Title"] = "Site Management";
+}
+@Html.AntiForgeryToken()
+
+<div class="mstr sm-page">
+
+    <!-- ================= List: search + sites ================= -->
+    <div id="smList">
+        <div class="se-sitebar">
+            <!-- Common site search panel (Location + Site ID / Site Name typeahead), bound by site-filter.js -->
+            <partial name="_SiteSearchPanel" />
+            <div class="ssp-row">
+                <div class="ssp-field">
+                    <label for="smCustomer">Customer</label>
+                    <select id="smCustomer" class="ssp-input"><option value="">All Customers</option></select>
+                </div>
+                <div class="ssp-field">
+                    <label for="smStatus">Status</label>
+                    <select id="smStatus" class="ssp-input">
+                        <option value="1">Active</option>
+                        <option value="0">All</option>
+                    </select>
+                </div>
+            </div>
+            <div class="sm-actions">
+                <button type="button" class="mstr-btn" id="smSearch"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+                <button type="button" class="mstr-btn-ghost" id="smExport" disabled><i class="fa-solid fa-file-excel"></i> Export</button>
+                <button type="button" class="mstr-btn" id="smNew"><i class="fa-solid fa-plus"></i> New Site</button>
+            </div>
+        </div>
+
+        <div class="mstr-card">
+            <table class="mstr-table" id="siteTable">
+                <thead>
+                    <tr>
+                        <th>#</th><th>Edit</th><th>Site ID</th><th>Site Name</th><th>Customer</th><th>Address</th>
+                        <th>State</th><th>District</th><th>Latitude</th><th>Longitude</th><th>Equipment</th><th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="12" class="mstr-loading">Enter filters and click Search.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ================= Edit: Basic Detail / Site Equipment tabs ================= -->
+    <div id="smEdit" hidden>
+        <div class="sm-tabs" role="tablist">
+            <button type="button" class="sm-tab active" data-tab="basic"><i class="fa-solid fa-circle-info"></i> Basic Detail</button>
+            <button type="button" class="sm-tab" data-tab="equipment"><i class="fa-solid fa-server"></i> Site Equipment</button>
+            <span class="sm-title" id="smEditTitle"></span>
+            <button type="button" class="mstr-btn" id="smBack"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        </div>
+
+        <!-- Tab 1: Basic Detail (tblSite) -->
+        <div id="smTabBasic">
+            <input type="hidden" id="sId" />
+            <div class="sm-form">
+                <div class="mstr-field"><label for="sCustomerSiteId">Customer Site ID <span class="req">*</span></label><input id="sCustomerSiteId" maxlength="100" autocomplete="off" /></div>
+                <div class="mstr-field"><label for="sSiteName">Site Name <span class="req">*</span></label><input id="sSiteName" maxlength="200" autocomplete="off" /></div>
+                <div class="mstr-field"><label for="sClient">Customer <span class="req">*</span></label><select id="sClient"></select></div>
+                <div class="mstr-field"><label for="sActive">Status</label>
+                    <select id="sActive"><option value="1">Active</option><option value="0">Inactive</option></select></div>
+
+                <div class="mstr-field"><label for="sCountry">Country</label><select id="sCountry"></select></div>
+                <div class="mstr-field"><label for="sState">State</label><select id="sState"></select></div>
+                <div class="mstr-field"><label for="sDistrict">District</label><select id="sDistrict"></select></div>
+                <div class="mstr-field"><label for="sLatitude">Latitude / Longitude</label>
+                    <div class="sm-latlng">
+                        <input id="sLatitude" type="number" step="any" min="-90" max="90" placeholder="28.5002000" title="Latitude" />
+                        <input id="sLongitude" type="number" step="any" min="-180" max="180" placeholder="77.0807000" title="Longitude" />
+                    </div>
+                </div>
+
+                <div class="mstr-field wide2"><label for="sAddress">Address</label><input id="sAddress" maxlength="500" autocomplete="off" /></div>
+                <div class="mstr-field"><label for="sCreatedBy">Created By</label><input id="sCreatedBy" readonly /></div>
+                <div class="mstr-field"><label for="sCreatedOn">Created On</label><input id="sCreatedOn" readonly /></div>
+
+                <div class="sm-form-f">
+                    <a class="mstr-btn-ghost" id="sMap" target="_blank" rel="noopener" hidden><i class="fa-solid fa-map-location-dot"></i> View on map</a>
+                    <button type="button" class="mstr-btn" id="sSave"><i class="fa-solid fa-check"></i> Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Site Equipment (shared panel, site already chosen) -->
+        <div id="smTabEquipment" hidden>
+            <partial name="_SiteEquipmentPanel" />
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/master.css" asp-append-version="true" />
+    <!-- Shared Site Search panel styles. -->
+    <link rel="stylesheet" href="~/css/search-panels.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site-management.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <!-- Shared Site filter logic (Location + Site ID/Name typeahead). -->
+    <script src="~/js/shared/site-filter.js" asp-append-version="true"></script>
+    <!-- Site Equipment tab (window.SiteEquipmentPanel). -->
+    <script src="~/js/master-site-equipment.js" asp-append-version="true"></script>
+    <script src="~/js/master-site-management.js" asp-append-version="true"></script>
+}

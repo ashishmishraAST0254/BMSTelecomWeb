@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = "Role Master";
+}
+@Html.AntiForgeryToken()
+
+<div class="mstr">
+    <div class="mstr-head">
+        <div>
+            <h1 class="mstr-title"><i class="fa-solid fa-user-shield"></i> Role Master</h1>
+            <p class="mstr-sub">Create roles and assign the menus each role can access.</p>
+        </div>
+        <button class="mstr-btn" id="btnAddRole"><i class="fa-solid fa-plus"></i> Add Role</button>
+    </div>
+
+    <div class="mstr-card">
+        <table class="mstr-table" id="roleTable">
+            <thead>
+                <tr>
+                    <th>#</th><th>Name</th><th>Description</th><th>Users</th>
+                    <th>Menus</th><th>Status</th><th class="ta-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="7" class="mstr-loading">Loading roles…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Create/Edit role modal -->
+<div class="mstr-modal" id="roleModal">
+    <div class="mstr-dialog">
+        <div class="mstr-dialog-h"><span id="roleModalTitle">Add Role</span><button class="mstr-x" data-close>&times;</button></div>
+        <div class="mstr-dialog-b">
+            <input type="hidden" id="rId" />
+            <div class="mstr-field">
+                <label>Role Name</label>
+                <input id="rName" placeholder="e.g. Operator" autocomplete="off" />
+            </div>
+            <div class="mstr-field">
+                <label>Description</label>
+                <input id="rDesc" placeholder="Short description" autocomplete="off" />
+            </div>
+            <label class="mstr-check" id="rActiveWrap" style="display:none;"><input type="checkbox" id="rActive" /> Active</label>
+        </div>
+        <div class="mstr-dialog-f">
+            <button class="mstr-btn-ghost" data-close>Close</button>
+            <button class="mstr-btn" id="rSave"><i class="fa-solid fa-check"></i> Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Menu assignment modal -->
+<div class="mstr-modal" id="menuModal">
+    <div class="mstr-dialog mstr-dialog-wide">
+        <div class="mstr-dialog-h"><span>Assign Menus</span><button class="mstr-x" data-close>&times;</button></div>
+        <div class="mstr-dialog-b">
+            <div class="mstr-rolesub" id="mmRoleName"></div>
+            <div class="mstr-treetools">
+                <button class="mstr-link" id="mmExpand" type="button">Expand all</button>
+                <button class="mstr-link" id="mmSelectAll" type="button">Select all</button>
+                <button class="mstr-link" id="mmClear" type="button">Clear</button>
+            </div>
+            <div id="mmTree" class="mstr-tree"></div>
+        </div>
+        <div class="mstr-dialog-f">
+            <button class="mstr-btn-ghost" data-close>Close</button>
+            <button class="mstr-btn" id="mmSave"><i class="fa-solid fa-check"></i> Save Menus</button>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/master.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/master-role.js" asp-append-version="true"></script>
+}

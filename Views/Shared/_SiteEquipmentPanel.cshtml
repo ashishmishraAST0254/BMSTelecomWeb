@@ -1,0 +1,87 @@
+@*
+    _SiteEquipmentPanel.cshtml - equipment lines of ONE site (filters, grid, Add/Edit pop-up with
+    one serial number per unit, Paste serials pop-up). Markup only; the logic is
+    ~/js/master-site-equipment.js (call window.SiteEquipmentPanel.setSite(id, label) to load a site).
+    Used by the Site Management "Site Equipment" tab and the standalone /Master/SiteEquipment page.
+    Styles: ~/css/site-management.css.
+*@
+
+<!-- Filters for the loaded site's equipment lines -->
+<div class="se-bar">
+    <select id="seFilterItem" title="Filter by item"><option value="">All items</option></select>
+    <select id="seFilterStatus" title="Filter by status">
+        <option value="1">Active</option>
+        <option value="">All</option>
+    </select>
+    <input id="seFilterSearch" class="grow" placeholder="Search make, description, code, serial..." autocomplete="off" />
+    <span class="se-siteinfo" id="seSiteInfo"></span>
+    <button class="mstr-btn" id="btnAddSiteEquipment" disabled><i class="fa-solid fa-plus"></i> Add Equipment</button>
+</div>
+
+<div class="mstr-card">
+    <table class="mstr-table" id="siteEquipmentTable">
+        <thead>
+            <tr>
+                <th>#</th><th>Item</th><th>Category</th><th>Make</th><th>Capacity</th><th>Description</th><th>Code</th>
+                <th>Qty</th><th>Serials</th><th>Installed</th><th>Status</th><th class="ta-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="12" class="mstr-loading">Select a site and click Search.</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Add / Edit equipment line -->
+<div class="mstr-modal" id="siteEquipmentModal">
+    <div class="mstr-dialog se-wide">
+        <div class="mstr-dialog-h"><span id="siteEquipmentModalTitle">Add Equipment</span><button class="mstr-x" data-close>&times;</button></div>
+        <div class="mstr-dialog-b">
+            <input type="hidden" id="seId" />
+            <div class="se-grid">
+                <div class="mstr-field"><label for="seItem">Item *</label><select id="seItem"></select></div>
+                <div class="mstr-field"><label for="seCategory">Category</label><select id="seCategory"></select></div>
+                <div class="mstr-field"><label for="seCapacity">Capacity</label><select id="seCapacity"></select></div>
+                <div class="mstr-field"><label for="seMake">Make *</label><select id="seMake"></select></div>
+                <div class="mstr-field"><label for="seDescription">Description *</label><select id="seDescription"></select></div>
+                <div class="mstr-field"><label for="seCode">Code</label><select id="seCode"></select></div>
+                <div class="mstr-field"><label for="seQty">Quantity *</label><input id="seQty" type="number" min="1" max="500" value="1" /></div>
+                <div class="mstr-field"><label for="seInstallDate">Install Date</label><input id="seInstallDate" type="date" /></div>
+                <div class="mstr-field"><label for="seRemarks">Remarks</label><input id="seRemarks" maxlength="500" placeholder="optional" autocomplete="off" /></div>
+            </div>
+
+            <div class="se-serial-h">
+                <span>Serial Numbers <small id="seSerialCount"></small></span>
+                <button type="button" class="mstr-btn-ghost se-small" id="btnPasteSerials"><i class="fa-solid fa-paste"></i> Paste serials</button>
+            </div>
+            <div class="se-serial-box">
+                <table>
+                    <thead><tr><th style="width:120px">Unit</th><th>Serial No</th></tr></thead>
+                    <tbody id="seSerialRows"></tbody>
+                </table>
+            </div>
+            <label class="mstr-check se-active"><input type="checkbox" id="seActive" checked /> Active</label>
+        </div>
+        <div class="mstr-dialog-f">
+            <button class="mstr-btn-ghost" data-close>Close</button>
+            <button class="mstr-btn" id="seSave"><i class="fa-solid fa-check"></i> Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Paste serial numbers (one per line, e.g. a column copied from Excel) -->
+<div class="mstr-modal" id="pasteSerialsModal">
+    <div class="mstr-dialog">
+        <div class="mstr-dialog-h"><span>Paste serial numbers</span><button class="mstr-x" data-close>&times;</button></div>
+        <div class="mstr-dialog-b">
+            <div class="mstr-field">
+                <label for="pasteSerialsText">One serial per line (copy a column from Excel). Fills Unit 1, 2, 3... in order.</label>
+                <textarea id="pasteSerialsText" rows="8"></textarea>
+            </div>
+        </div>
+        <div class="mstr-dialog-f">
+            <button class="mstr-btn-ghost" data-close>Cancel</button>
+            <button class="mstr-btn" id="btnPasteSerialsApply"><i class="fa-solid fa-check"></i> Fill</button>
+        </div>
+    </div>
+</div>

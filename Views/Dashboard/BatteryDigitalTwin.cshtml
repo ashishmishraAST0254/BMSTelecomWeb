@@ -1,0 +1,293 @@
+@{
+    ViewData["Title"] = "Battery Digital Twin";
+}
+
+@section Styles {
+    <!-- FontAwesome v4 shim so legacy "fa fa-*" icon names used by the dashboard still render under FA6. -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/v4-shims.min.css" />
+    <link rel="stylesheet" href="~/css/Dashboard/BatteryDigitalTwin.css" asp-append-version="true" />
+}
+
+<div class="bdt-root">
+    <!-- Right-side slide filter (Site ID, Site Name, Location) -->
+    <partial name="_BatteryFilterSlide" />
+
+    <!-- Header row: bank identity (left) + live monitoring (right) -->
+    <div class="bdt-headrow">
+        <div class="bdt-bankid">
+            <div class="bdt-bankid-icon"><i class="fa fa-battery-three-quarters"></i></div>
+            <div>
+                <div class="bdt-bankid-name">
+                    <span id="bdtBankName">Battery Bank</span>
+                    <span id="bdtBankBadge" class="bdt-badge bdt-badge-online">ONLINE</span>
+                </div>
+                <div class="bdt-bankid-meta">
+                    <span id="bdtBankSite"></span>
+                    <span id="bdtBankConfig"></span>
+                    <span id="bdtBankCapacity"></span>
+                </div>
+            </div>
+        </div>
+        <div class="bdt-live">
+            <span class="bdt-live-dot"></span>
+            <div class="bdt-live-txt">
+                <span id="bdtLiveLabel">Live Monitoring</span>
+                <span id="bdtLiveTime" class="bdt-live-time"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary metric cards -->
+    <div class="bdt-summary">
+        <div class="bdt-metrics" id="bdtMetrics"><!-- 6 metric cards injected --></div>
+    </div>
+
+    <!-- Battery Bank Overview: horizontal, scrollable strip of up to 16 clickable batteries -->
+    <div class="bdt-panel bdt-bankoverview">
+    @*     <div class="bdt-panel-h">
+            Battery bank overview <span id="bdtBankCount" class="bdt-sub"></span>
+            <span class="bdt-sub bdt-bankhint">Each packet carries one battery's data</span>
+        </div> *@
+        <div class="bdt-bankstrip" id="bdtBankCards"><!-- battery cards injected (scroll-x) --></div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="bdt-tabs" id="bdtTabs">
+        <li class="active" data-tab="overview">Battery Overview</li>
+        <li data-tab="cells">Cell Monitor</li>
+        <li data-tab="energy">Energy &amp; Cycles</li>
+        <li data-tab="bms">BMS Alarm</li>
+        <li data-tab="locationcomms">Location &amp; Comms</li>
+        <li data-tab="bmsinfo">BMS info &amp; limits</li>
+    </ul>
+
+    <!-- 3-column dashboard -->
+    <div class="bdt-grid" id="bdtOverviewGrid">
+        <!-- LEFT column: selected battery's detailed view -->
+        <div class="bdt-col bdt-col-left">
+            <div class="bdt-panel">
+                <div class="bdt-panel-h" id="bdtDetailTitle">Detailed View <span class="bdt-chip">Selected</span></div>
+                <div class="bdt-detail" id="bdtDetail"></div>
+            </div>
+
+            <div class="bdt-panel">
+                <div class="bdt-panel-h">Battery Health Score</div>
+                <div class="bdt-health">
+                    <div class="bdt-donut" id="bdtHealthDonut"></div>
+                    <ul class="bdt-health-checks" id="bdtHealthChecks"></ul>
+                </div>
+            </div>
+
+            <div class="bdt-panel">
+                <div class="bdt-panel-h">Quick Actions</div>
+                <div class="bdt-quick">
+                    <button class="bdt-qbtn"><i class="fa fa-download"></i> Download Report</button>
+                    <button class="bdt-qbtn"><i class="fa fa-list"></i> View BMS Log</button>
+                    <button class="bdt-qbtn"><i class="fa fa-share-square-o"></i> Export Data</button>
+                </div>
+            </div>
+
+            <div class="bdt-panel">
+                <div class="bdt-panel-h">Battery Performance Trend</div>
+                <div id="bdtPerfChart" class="bdt-amchart" style="height:180px;"></div>
+            </div>
+        </div>
+
+        <!-- MIDDLE column: cells of the selected battery (clickable) + distribution -->
+        <div class="bdt-col bdt-col-mid">
+            <div class="bdt-panel">
+                <div class="bdt-panel-h">
+                    Cell voltage &amp; temperature <span id="bdtCellsSub" class="bdt-sub"></span>
+                    <span class="bdt-cell-legend-inline">
+                        <span><i class="dot n"></i> Normal</span>
+                        <span><i class="dot l"></i> Low &lt; 3.000 V</span>
+                        <span><i class="dot h"></i> High &gt; 3.450 V</span>
+                    </span>
+                </div>
+                <div class="bdt-cellgrid" id="bdtCellGrid"></div>
+                <div class="bdt-cell-stats" id="bdtCellStats"></div>
+            </div>
+
+            <!-- Cell Details: placed directly below Cell Voltage & Temperature -->
+            <div class="bdt-panel">
+                <div class="bdt-panel-h" id="bdtCellDetailTitle">Cell &ndash; Details</div>
+                <div class="bdt-celldetail" id="bdtCellDetail"></div>
+                <div class="bdt-panel-h" style="margin-top:6px">Cell Voltage Trend <span class="bdt-sub">(Last 24h)</span></div>
+                <div id="bdtCellTrendChart" class="bdt-amchart" style="height:80px;"></div>
+            </div>
+
+            <div class="bdt-panel">
+                <div class="bdt-panel-h">Cell Voltage Distribution</div>
+                <div id="bdtDistChart" class="bdt-amchart" style="height:180px;"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT column: bank status + alarms -->
+        <div class="bdt-col bdt-col-right">
+            <div class="bdt-panel">
+                <div class="bdt-panel-h"><i class="fa fa-check-circle"></i> Battery Bank Status</div>
+                <ul class="bdt-status" id="bdtBankStatus"></ul>
+            </div>
+
+            <div class="bdt-panel">
+                <div class="bdt-panel-h"><i class="fa fa-bell"></i> Battery Alarms <span id="bdtAlarmCount"></span></div>
+                <table class="bdt-table" id="bdtAlarmTable">
+                    <thead><tr><th>Time</th><th>Battery</th><th>Alarm Code</th><th>Description</th><th>Status</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="bdt-panel">
+                <div class="bdt-panel-h">BMS Parameters</div>
+                <table class="bdt-table" id="bdtBmsTable">
+                    <thead><tr><th>Parameter</th><th>Value</th><th>Unit</th><th>Status</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="bdt-panel">
+                <div class="bdt-panel-h">Battery Analytics</div>
+                <ul class="bdt-analytics" id="bdtAnalytics"></ul>
+                <div class="bdt-panel-h" style="margin-top:8px">SOH Trend</div>
+                <div id="bdtSohChart" class="bdt-amchart" style="height:90px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alarms row: Recent Alarms + Categories + Details, side by side full-width -->
+    <div class="bdt-alarmrow" id="bdtAlarmRow">
+        <div class="bdt-panel">
+            <div class="bdt-panel-h">Recent Alarms (All)</div>
+            <table class="bdt-table" id="bdtRecentTable">
+                <thead><tr><th>Time</th><th>Battery</th><th>Category</th><th>Description</th><th>Status</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="bdt-panel">
+            <div class="bdt-panel-h">Alarm Categories</div>
+            <ul class="bdt-cats" id="bdtCategories"></ul>
+        </div>
+
+        <div class="bdt-panel">
+            <div class="bdt-panel-h">Alarm Details</div>
+            <div class="bdt-alarmdetail" id="bdtAlarmDetail"></div>
+        </div>
+    </div>
+
+    <!-- CELL MONITOR view (shown when the "Cell Monitor" tab is active) -->
+    <div class="bdt-cellmon" id="bdtCellMonitor" style="display:none;">
+        <!-- LEFT: Cell voltages bar chart + stats -->
+        <div class="bdt-panel bdt-cv-panel">
+            <div class="bdt-panel-h">
+                Cell voltages <span id="bdtCvSub" class="bdt-sub"></span>
+                <span class="bdt-sub" style="margin-left:auto;">Scale 2.50&ndash;3.65 V (protocol min&ndash;max)</span>
+            </div>
+            <div class="bdt-cvchart" id="bdtCvChart"></div>
+            <div class="bdt-cvstats" id="bdtCvStats"></div>
+        </div>
+
+        <!-- RIGHT: Temperature sensors (thermometers, one per cell pair) -->
+        <div class="bdt-panel bdt-temp-panel">
+            <div class="bdt-panel-h">
+                Temperature sensors
+                <span id="bdtTempSub" class="bdt-sub" style="margin-left:auto;">8 sensors, one per cell pair</span>
+            </div>
+            <div class="bdt-thermos" id="bdtThermos"></div>
+        </div>
+    </div>
+
+    <!-- ENERGY & CYCLES view (shown when the "Energy & cycles" tab is active) -->
+    <div class="bdt-energy" id="bdtEnergy" style="display:none;">
+        <!-- Four top metric cards -->
+        <div class="bdt-en-cards" id="bdtEnCards"></div>
+
+        <!-- Three panels -->
+        <div class="bdt-en-grid">
+            <!-- LEFT: present energy donut -->
+            <div class="bdt-panel">
+                <div class="bdt-panel-h" id="bdtEnPresentTitle">Present energy</div>
+                <div class="bdt-en-present">
+                    <div class="bdt-en-donut" id="bdtEnDonut"></div>
+                    <div class="bdt-en-presentval" id="bdtEnPresentVal"></div>
+                    <div class="bdt-en-capnote" id="bdtEnCapNote"></div>
+                </div>
+            </div>
+
+            <!-- MIDDLE: lifetime energy throughput -->
+            <div class="bdt-panel">
+                <div class="bdt-panel-h">Lifetime energy throughput</div>
+                <div class="bdt-en-throughput" id="bdtEnEnergyBars"></div>
+                <div class="bdt-en-chips" id="bdtEnChips"></div>
+            </div>
+
+            <!-- RIGHT: lifetime Ah throughput -->
+            <div class="bdt-panel">
+                <div class="bdt-panel-h">Lifetime Ah throughput</div>
+                <div class="bdt-en-throughput" id="bdtEnAhBars"></div>
+                <div class="bdt-en-note" id="bdtEnAhNote"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BMS ALARMS view (shown when the "BMS alarms" tab is active) -->
+    <div class="bdt-bmsalarms" id="bdtBmsAlarms" style="display:none;">
+        <!-- Anti-theft banner -->
+        <div class="bdt-panel bdt-at-banner" id="bdtAtBanner"></div>
+        <!-- Three alarm registers -->
+        <div class="bdt-alarmregs" id="bdtAlarmRegs"></div>
+    </div>
+
+    <!-- LOCATION & COMMS view (shown when the "Location & comms" tab is active) -->
+    <div class="bdt-loccomms" id="bdtLocComms" style="display:none;">
+        <!-- LEFT: Location (GPS) + tracker alarm -->
+        <div class="bdt-panel bdt-loc-panel">
+            <div class="bdt-panel-h">
+                Location (GPS)
+                <a href="#" id="bdtLocMaps" class="bdt-loc-maps" target="_blank" rel="noopener">Open in maps &#8599;</a>
+            </div>
+            <div class="bdt-loc-metrics" id="bdtLocMetrics"></div>
+            <div class="bdt-loc-trk-h">Tracker alarm (byte 48)</div>
+            <div class="bdt-loc-bits" id="bdtLocBits"></div>
+        </div>
+
+        <!-- RIGHT: RMU & communication -->
+        <div class="bdt-panel bdt-rmu-panel">
+            <div class="bdt-panel-h">RMU &amp; communication</div>
+            <div class="bdt-rmu-grid" id="bdtRmuGrid"></div>
+        </div>
+    </div>
+
+    <!-- BMS INFO & LIMITS view (shown when the "BMS info & limits" tab is active) -->
+    <div class="bdt-bmsinfo" id="bdtBmsInfo" style="display:none;">
+        <!-- LEFT: Identity (scrollable) -->
+        <div class="bdt-panel bdt-ident-panel">
+            <div class="bdt-panel-h" id="bdtIdentTitle">Identity</div>
+            <div class="bdt-ident-list" id="bdtIdentList"></div>
+        </div>
+
+        <!-- RIGHT: limits + charger set points stacked -->
+        <div class="bdt-bmsinfo-right">
+            <div class="bdt-panel">
+                <div class="bdt-panel-h">Current vs over-current limits</div>
+                <div class="bdt-limits" id="bdtLimits"></div>
+            </div>
+            <div class="bdt-panel">
+                <div class="bdt-panel-h">Charger set points &amp; anti-theft</div>
+                <div class="bdt-setpoints" id="bdtSetPoints"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- amCharts v4 (charts gracefully skip if these fail to load) -->
+    <script src="https://cdn.amcharts.com/lib/4/core.js"></script>
+    <script src="https://cdn.amcharts.com/lib/4/charts.js"></script>
+    <script src="https://cdn.amcharts.com/lib/4/themes/animated.js"></script>
+    <script src="~/js/Dashboard/BatteryDigitalTwin.js" asp-append-version="true"></script>
+    <!-- Shared Site filter logic (Location + Site ID/Name typeahead), reused by Site Operational Data too. -->
+    <script src="~/js/shared/site-filter.js" asp-append-version="true"></script>
+    <!-- Right-side filter panel behaviour (open/close + apply/reset); no inline JS. -->
+    <script src="~/js/Dashboard/BatteryFilter.js" asp-append-version="true"></script>
+}

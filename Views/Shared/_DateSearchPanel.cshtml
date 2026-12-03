@@ -1,0 +1,32 @@
+@*
+    _DateSearchPanel.cshtml — reusable "Time Period" panel used across modules.
+    Radios: 1 Month / 1 Week / Yesterday / Today (default) / Date Specified, plus From/To
+    date inputs (enabled only for "Date Specified"). Markup only — behaviour lives in
+    ~/js/shared/date-search-panel.js. Render with:  <partial name="_DateSearchPanel" />
+    Stable IDs for the JS: dspFrom, dspTo; radios share name="dspPeriod".
+*@
+
+<div class="dsp">
+    <div class="dsp-head" role="button" tabindex="0" aria-expanded="true" aria-controls="dspBody" title="Click to show / hide the Time Period">
+        <span class="dsp-head-title">Time Period</span>
+        <i class="fa-solid fa-chevron-up dsp-chevron" aria-hidden="true"></i>
+    </div>
+
+    <div class="dsp-body" id="dspBody">
+        <div class="dsp-presets">
+            <span class="dsp-presets-label">Select</span>
+            <label class="dsp-radio"><input type="radio" name="dspPeriod" value="month" /> 1 Month</label>
+            <label class="dsp-radio"><input type="radio" name="dspPeriod" value="week" /> 1 Week</label>
+            <label class="dsp-radio"><input type="radio" name="dspPeriod" value="yesterday" /> Yesterday</label>
+            <label class="dsp-radio"><input type="radio" name="dspPeriod" value="today" checked /> Today</label>
+            <label class="dsp-radio"><input type="radio" name="dspPeriod" value="custom" /> Custom</label>
+        </div>
+
+        <div class="dsp-range">
+            <div class="dsp-field"><label>From:</label>
+                <input type="text" id="dspFrom" class="dsp-input" placeholder="YYYY-MM-DD" autocomplete="off" disabled /></div>
+            <div class="dsp-field"><label>To:</label>
+                <input type="text" id="dspTo" class="dsp-input" placeholder="YYYY-MM-DD" autocomplete="off" disabled /></div>
+        </div>
+    </div>
+</div>

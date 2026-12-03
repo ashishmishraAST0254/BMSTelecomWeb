@@ -1,0 +1,90 @@
+/* ===== Master admin screens (User Master / Role Master) ===== */
+.mstr { padding: 22px 26px; }
+.mstr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.mstr-title { color: #1f9d55; margin: 0 0 4px; font-size: 22px; }
+.mstr-sub { color: #44525b; margin: 0; font-size: 13px; }
+
+.mstr-btn {
+    height: 40px; padding: 0 16px; border: 0; border-radius: 9px; cursor: pointer;
+    background: linear-gradient(90deg, #1f9d55, #178048); color: #fff; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+}
+.mstr-btn:hover { filter: brightness(1.05); }
+.mstr-btn-ghost { height: 40px; padding: 0 16px; border: 1px solid #d4dee5; border-radius: 9px; background: #fff; color: #26313a; cursor: pointer; }
+.mstr-btn-ghost:hover { background: #f3f7f4; }
+
+.mstr-card { background: #fff; border: 1px solid #e3eaef; border-radius: 12px; overflow: hidden; }
+.mstr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mstr-table th { text-align: left; background: #f6f9fb; color: #56666f; font-weight: 600; padding: 12px 14px; border-bottom: 1px solid #e3eaef; }
+.mstr-table td { padding: 11px 14px; border-bottom: 1px solid #f0f4f6; color: #26313a; vertical-align: middle; }
+.mstr-table tr:last-child td { border-bottom: 0; }
+.mstr-table .ta-right { text-align: right; }
+.mstr-loading { text-align: center; color: #8795a0; padding: 20px; }
+
+.mstr-badge { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 10px; }
+.mstr-badge.on { background: #e5f8ec; color: #1f9d55; }
+.mstr-badge.off { background: #fdecea; color: #c0392b; }
+.mstr-rolechips { display: flex; flex-wrap: wrap; gap: 4px; }
+.mstr-chip { background: #eef2f5; border-radius: 10px; padding: 1px 9px; font-size: 11px; color: #44525b; }
+
+.mstr-iconbtn { border: 1px solid #e0e8ec; background: #fff; color: #2e8b57; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; margin-left: 6px; }
+.mstr-iconbtn:hover { background: #eaf7ef; border-color: #bcd9c8; }
+.mstr-iconbtn.danger { color: #c0392b; }
+.mstr-iconbtn.danger:hover { background: #fdecea; border-color: #f1c7c1; }
+
+/* Modal */
+.mstr-modal { display: none; position: fixed; inset: 0; background: rgba(16,32,24,.45); z-index: 2000; align-items: flex-start; justify-content: center; padding: 60px 16px; }
+.mstr-modal.open { display: flex; }
+.mstr-dialog { background: #fff; border-radius: 14px; width: 100%; max-width: 460px; box-shadow: 0 12px 40px rgba(0,0,0,.2); overflow: hidden; }
+.mstr-dialog-wide { max-width: 640px; }
+.mstr-dialog-h { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #eef2f5; font-weight: 700; font-size: 16px; color: #1a2730; }
+.mstr-dialog-b { padding: 18px 20px; max-height: 60vh; overflow-y: auto; }
+.mstr-dialog-f { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid #eef2f5; }
+.mstr-x { border: 0; background: none; font-size: 22px; line-height: 1; color: #8795a0; cursor: pointer; }
+
+.mstr-field { margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+.mstr-field label { font-size: 13px; font-weight: 600; color: #44525b; }
+.mstr-field input { height: 42px; border: 1px solid #dbe3e8; border-radius: 9px; padding: 0 12px; font-size: 14px; outline: none; }
+.mstr-field input:focus { border-color: #1f9d55; box-shadow: 0 0 0 3px rgba(31,157,85,.12); }
+.mstr-field input:disabled { background: #f3f6f8; color: #6b7883; }
+.mstr-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #44525b; cursor: pointer; }
+
+/* Phone group: country-code select + number input side by side. */
+.mstr-phone { display: flex; gap: 8px; }
+.mstr-ccode {
+    flex: 0 0 110px; height: 42px; border: 1px solid #dbe3e8; border-radius: 9px;
+    padding: 0 8px; font-size: 14px; background: #fff; outline: none; color: #1a2730;
+}
+.mstr-ccode:focus { border-color: #1f9d55; box-shadow: 0 0 0 3px rgba(31,157,85,.12); }
+.mstr-phone input { flex: 1 1 auto; }
+
+.mstr-pw { margin-top: 12px; background: #f3f7f4; border: 1px solid #d8e6dd; border-radius: 9px; padding: 10px 12px; font-size: 13px; color: #1a2730; }
+.mstr-pw code { font-size: 15px; letter-spacing: .5px; background: #fff; border: 1px solid #d8e6dd; border-radius: 6px; padding: 2px 8px; }
+
+.mstr-rolesub { font-size: 13px; color: #44525b; margin-bottom: 12px; }
+
+/* Combined Assign Access modal: roles + clients side by side. */
+.mstr-access-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.mstr-access-h { font-weight: 700; font-size: 13px; color: #1a2730; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.mstr-access-h i { color: #2e8b57; }
+@media (max-width: 640px) { .mstr-access-grid { grid-template-columns: 1fr; } }
+
+/* Checklist (user roles) */
+.mstr-checklist { display: flex; flex-direction: column; gap: 8px; }
+.mstr-checklist label { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid #e8eef2; border-radius: 9px; cursor: pointer; font-size: 13.5px; }
+.mstr-checklist label:hover { background: #f6faf7; }
+.mstr-checklist .r-desc { color: #8795a0; font-size: 12px; margin-left: auto; }
+
+/* Menu tree (role -> menu) */
+.mstr-treetools { display: flex; gap: 14px; margin-bottom: 10px; }
+.mstr-link { border: 0; background: none; color: #1f9d55; cursor: pointer; font-size: 12.5px; font-weight: 600; padding: 0; }
+.mstr-link:hover { text-decoration: underline; }
+.mstr-tree { border: 1px solid #eef2f5; border-radius: 9px; padding: 10px 12px; }
+.mstr-tnode { }
+.mstr-trow { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+.mstr-trow label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; color: #26313a; }
+.mstr-tcaret { width: 16px; text-align: center; color: #8795a0; cursor: pointer; user-select: none; }
+.mstr-tcaret.leaf { visibility: hidden; }
+.mstr-tchildren { margin-left: 22px; border-left: 1px dashed #e0e8ec; padding-left: 8px; }
+.mstr-tchildren.collapsed { display: none; }
+.mstr-ticon { color: #2e8b57; width: 16px; text-align: center; }

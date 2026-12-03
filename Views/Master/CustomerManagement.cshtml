@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Customer Management";
+}
+@Html.AntiForgeryToken()
+
+<div class="mstr">
+    <div class="mstr-head">
+        <div>
+            <h1 class="mstr-title"><i class="fa-solid fa-users"></i> Customer Management</h1>
+            <p class="mstr-sub">Create and manage clients. Users are assigned to clients from User Master.</p>
+        </div>
+        <button class="mstr-btn" id="btnAddClient"><i class="fa-solid fa-plus"></i> Add Client</button>
+    </div>
+
+    <div class="mstr-card">
+        <table class="mstr-table" id="clientTable">
+            <thead>
+                <tr>
+                    <th>#</th><th>Name</th><th>Users</th><th>Status</th><th class="ta-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="5" class="mstr-loading">Loading clients…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Create/Edit client modal -->
+<div class="mstr-modal" id="clientModal">
+    <div class="mstr-dialog">
+        <div class="mstr-dialog-h"><span id="clientModalTitle">Add Client</span><button class="mstr-x" data-close>&times;</button></div>
+        <div class="mstr-dialog-b">
+            <input type="hidden" id="cId" />
+            <div class="mstr-field">
+                <label>Client Name</label>
+                <input id="cName" placeholder="e.g. Jio" autocomplete="off" />
+            </div>
+            <label class="mstr-check" id="cActiveWrap" style="display:none;"><input type="checkbox" id="cActive" /> Active</label>
+        </div>
+        <div class="mstr-dialog-f">
+            <button class="mstr-btn-ghost" data-close>Close</button>
+            <button class="mstr-btn" id="cSave"><i class="fa-solid fa-check"></i> Save</button>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/master.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/master-client.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,118 @@
+@model TelecomWebCore.Models.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Login";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login • Shakti EMS — Digital Twins</title>
+    <link rel="icon" type="image/png" href="~/images/Titlelogo.png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="login-wrap">
+        <!-- LEFT: clean branded hero (all live HTML — no baked-in text) -->
+        <div class="login-left">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <div class="hero-brand">
+                    <img src="~/images/Titlelogo.png" alt="Shakti EMS logo" />
+                    <div class="hero-brand-txt">
+                        <div class="hb-name">Shakti <span class="accent">EMS</span></div>
+                        <div class="hb-sub">Energy &nbsp;|&nbsp; Telecom &nbsp;|&nbsp; Sustainability</div>
+                    </div>
+                </div>
+
+                <div class="hero-welcome">
+                    <h1>Welcome to<br /><span class="w-brand">Shakti <span class="accent">EMS</span></span></h1>
+                    <p>Smarter Energy &amp; Telecom Management for a Sustainable Tomorrow.</p>
+                    <span class="hero-rule"></span>
+                </div>
+
+                <ul class="hero-features">
+                    <li>
+                        <span class="hf-ico"><i class="fa-solid fa-tower-cell"></i></span>
+                        <span class="hf-txt">Network Monitoring</span>
+                    </li>
+                    <li>
+                        <span class="hf-ico"><i class="fa-solid fa-bolt"></i></span>
+                        <span class="hf-txt">Energy Management</span>
+                    </li>
+                    <li>
+                        <span class="hf-ico"><i class="fa-solid fa-chart-column"></i></span>
+                        <span class="hf-txt">Real-time Insights</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- RIGHT: login card -->
+        <div class="login-right">
+            <div class="login-topbar"><i class="fa-solid fa-globe"></i> English <i class="fa-solid fa-chevron-down" style="font-size:11px"></i></div>
+
+            <div class="login-card">
+                <h2>Login to <span class="accent">Shakti EMS</span></h2>
+                <div class="sub">Please enter your credentials to continue</div>
+
+                @if (!string.IsNullOrEmpty(ViewData["Success"] as string))
+                {
+                    <div class="login-success" style="background:#eef9f1;color:#1f7d44;border:1px solid #bfe6cc;border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:14px;">
+                        <i class="fa-solid fa-circle-check"></i> @ViewData["Success"]
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(ViewData["Info"] as string))
+                {
+                    <div class="login-info" role="status" style="background:#fff8e6;color:#8a5a00;border:1px solid #f3dca0;border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:14px;">
+                        <i class="fa-solid fa-clock"></i> @ViewData["Info"]
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.Error))
+                {
+                    <div class="login-error"><i class="fa-solid fa-circle-exclamation"></i> @Model.Error</div>
+                }
+
+                <form asp-action="Login" asp-controller="Account" method="post" autocomplete="off">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+                    <div class="login-field">
+                        <i class="fa-solid fa-user fld-ico"></i>
+                        <input type="text" asp-for="Username" placeholder="Username" autofocus />
+                    </div>
+                    <span asp-validation-for="Username" class="field-val"></span>
+
+                    <div class="login-field">
+                        <i class="fa-solid fa-lock fld-ico"></i>
+                        <input type="password" asp-for="Password" placeholder="Password" id="pwField" />
+                        <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password">
+                            <i class="fa-solid fa-eye-slash"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="field-val"></span>
+
+                    <div class="login-row">
+                        <label class="login-remember">
+                            <input type="checkbox" asp-for="RememberMe" /> Remember me
+                        </label>
+                        <a asp-action="ForgotPassword" asp-controller="Account" class="login-forgot">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-login">Login <i class="fa-solid fa-arrow-right"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page footer (real HTML, not part of the image) -->
+    <footer class="login-copyright">© @DateTime.Now.Year Shakti EMS. All rights reserved.</footer>
+
+    <script src="~/js/auth-password-toggle.js" asp-append-version="true"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+@{
+    ViewData["Title"] = "Location Master";
+}
+@Html.AntiForgeryToken()
+
+<div class="mstr">
+    <div class="mstr-head">
+        <div>
+            <h1 class="mstr-title"><i class="fa-solid fa-sitemap"></i> Location Master</h1>
+            <p class="mstr-sub">Create and manage locations.</p>
+        </div>
+        <button class="mstr-btn" id="btnAddLocation"><i class="fa-solid fa-plus"></i> Add Location</button>
+    </div>
+
+    <div class="mstr-card">
+        <table class="mstr-table" id="locationTable">
+            <thead>
+                <tr>
+                    <th>#</th><th>Name</th><th>State</th><th>Status</th><th class="ta-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="5" class="mstr-loading">Loading locations…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Create/Edit location modal -->
+<div class="mstr-modal" id="locationModal">
+    <div class="mstr-dialog">
+        <div class="mstr-dialog-h"><span id="locationModalTitle">Add Location</span><button class="mstr-x" data-close>&times;</button></div>
+        <div class="mstr-dialog-b">
+            <input type="hidden" id="lId" />
+            <div class="mstr-field">
+                <label>Location Name</label>
+                <input id="lName" placeholder="e.g. Ashok Nagar Delhi" autocomplete="off" />
+            </div>
+            <div class="mstr-field">
+                <label>State Id</label>
+                <input id="lStateId" type="number" min="1" value="1" />
+            </div>
+            <label class="mstr-check" id="lActiveWrap" style="display:none;"><input type="checkbox" id="lActive" /> Active</label>
+        </div>
+        <div class="mstr-dialog-f">
+            <button class="mstr-btn-ghost" data-close>Close</button>
+            <button class="mstr-btn" id="lSave"><i class="fa-solid fa-check"></i> Save</button>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/master.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/master-location.js" asp-append-version="true"></script>
+}
